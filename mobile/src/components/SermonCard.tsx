@@ -1,0 +1,194 @@
+/**
+ * Prédica (equivale a SermonCard.astro, RF-15/16):
+ * - MP4 → reproductor nativo (expo-video), solo se carga al tocar «reproducir».
+ * - Facebook → portada con botón; el reproductor embebido se carga al tocar (fachada).
+ *   Enlaces «Compartir» se resuelven; si no se puede, se abre en Facebook.
+ * - Sin archivo ni enlace → «Contenido pendiente».
+ */
+import { useVideoPlayer, VideoView } from 'expo-video';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { WebView } from 'react-native-webview';
+import { facebookEmbedSrc, isFacebookHost, parseFacebookUrl, resolveFacebookUrl } from '../lib/facebook';
+import { openLink } from '../lib/links';
+import { colors, fonts, radius } from '../lib/theme';
+import type { Sermon } from '../lib/types';
+import { formatDate } from '../lib/utils';
+import { Icon } from './Icon';
+import { SmartImage } from './SmartImage';
+import { Body, Card } from './ui';
+
+export function SermonCard({ sermon: s }: { sermon?: Sermon }) {
+  return (
+    <Card>
+      {s?.videoUrl ? <NativeVideo url={s.videoUrl} cover={s.cover} title={s.title} />
+        : s?.facebookUrl && parseFacebookUrl(s.facebookUrl) ? <FacebookFacade sermon={s} />
+          : (
+            <View>
+              <SmartImage src={s?.cover} alt={s?.title ?? 'Prédica pendiente'} label={s?.title ?? 'Prédica próximamente'} />
+              <Text style={styles.badge}>Contenido pendiente</Text>
+            </View>
+          )}
+      <View style={styles.body}>
+        {s ? (
+          <>
+            <Text style={styles.date}>{formatDate(s.date)}</Text>
+            <Text style={styles.title} accessibilityRole="header">{s.title}</Text>
+            {s.preacher ? <Text style={styles.preacher}>{s.preacher}</Text> : null}
+            {s.description ? <Description text={s.description} /> : null}
+            {s.facebookUrl ? (
+              <Pressable onPress={() => openLink(s.facebookUrl!, 'facebook', '/app/predicas')} accessibilityRole="link" style={styles.link}>
+                <Text style={styles.linkText}>{s.videoUrl ? 'Ver en Facebook' : '¿No se reproduce? Ver en Facebook'}</Text>
+                <Icon name="open-outline" size={15} />
+              </Pressable>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <Text style={styles.date}>Próximamente</Text>
+            <Text style={styles.title}>Prédica por publicar</Text>
+            <Body muted>Muy pronto compartiremos aquí los mensajes de nuestros cultos.</Body>
+          </>
+        )}
+      </View>
+    </Card>
+  );
+}
+
+/** Descripciones largas se muestran recortadas con «Ver más». */
+function Description({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > 180 || text.split('\n').length > 4;
+  return (
+    <View>
+      <Body muted numberOfLines={open || !long ? undefined : 4}>{text}</Body>
+      {long ? (
+        <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.more}>
+          <Text style={styles.linkText}>{open ? 'Ver menos' : 'Ver más'}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+function PlayButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={styles.playWrap} accessibilityRole="button" accessibilityLabel={label}>
+      <View style={styles.play}><Icon name="play" size={28} color={colors.onGold} /></View>
+    </Pressable>
+  );
+}
+
+function NativeVideo({ url, cover, title }: { url: string; cover?: string | null; title: string }) {
+  const [started, setStarted] = useState(false);
+  if (!started) {
+    return (
+      <View>
+        <SmartImage src={cover} alt={title} label={title} />
+        <PlayButton label={`Reproducir: ${title}`} onPress={() => setStarted(true)} />
+      </View>
+    );
+  }
+  return <Player url={url} title={title} />;
+}
+
+function Player({ url, title }: { url: string; title: string }) {
+  const player = useVideoPlayer(url, (p) => { p.play(); });
+  return (
+    <VideoView
+      player={player}
+      style={styles.video}
+      nativeControls
+      contentFit="contain"
+      fullscreenOptions={{ enable: true }}
+      accessibilityLabel={`Video: ${title}`}
+    />
+  );
+}
+
+/** Solo se permite navegar dentro de Facebook y su CDN; el resto se abre fuera. */
+const allowedInPlayer = (url: string) => {
+  const host = url.match(/^https:\/\/([^/?#:]+)/i)?.[1]?.toLowerCase();
+  return url === 'about:blank' || (!!host && (isFacebookHost(host) || /(^|\.)fbcdn\.net$/.test(host) || /(^|\.)facebook\.net$/.test(host)));
+};
+
+function FacebookFacade({ sermon: s }: { sermon: Sermon }) {
+  const [state, setState] = useState<'idle' | 'loading' | 'playing'>('idle');
+  const [src, setSrc] = useState<string | null>(null);
+
+  const start = async () => {
+    setState('loading');
+    const link = await resolveFacebookUrl(s.facebookUrl!);
+    if (!link || link.kind === 'share' || link.kind === 'unknown') {
+      setState('idle');
+      void openLink(s.facebookUrl!, 'facebook', '/app/predicas');
+      return;
+    }
+    setSrc(facebookEmbedSrc(link));
+    setState('playing');
+  };
+
+  if (state === 'playing' && src) {
+    return (
+      <View style={styles.video}>
+        <WebView
+          source={{ uri: src }}
+          style={{ flex: 1, backgroundColor: '#000' }}
+          allowsFullscreenVideo
+          mediaPlaybackRequiresUserAction={false}
+          originWhitelist={['https://*']}
+          onShouldStartLoadWithRequest={(req) => {
+            if (allowedInPlayer(req.url)) return true;
+            if (req.url.startsWith('https://')) void openLink(req.url);
+            return false;
+          }}
+          setSupportMultipleWindows={false}
+          allowFileAccess={false}
+          mixedContentMode="never"
+          accessibilityLabel={`Video de Facebook: ${s.title}`}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <View>
+      {s.cover ? (
+        <SmartImage src={s.cover} alt={s.title} />
+      ) : (
+        <View style={styles.poster} importantForAccessibility="no-hide-descendants">
+          <Text style={styles.quote}>“</Text>
+          <View style={styles.fbTag}><Icon name="logo-facebook" size={14} color={colors.white} /><Text style={styles.fbText}>Video en Facebook</Text></View>
+          <Text style={styles.posterTitle} numberOfLines={3}>{s.title}</Text>
+        </View>
+      )}
+      {state === 'loading'
+        ? <View style={styles.playWrap}><ActivityIndicator color={colors.gold} size="large" /></View>
+        : <PlayButton label={`Reproducir: ${s.title}`} onPress={start} />}
+    </View>
+  );
+}
+
+export const __test = { allowedInPlayer };
+
+const styles = StyleSheet.create({
+  body: { padding: 16, gap: 6 },
+  date: { fontFamily: fonts.bold, color: colors.gold, fontSize: 13 },
+  title: { fontFamily: fonts.display, color: colors.white, fontSize: 20 },
+  preacher: { fontFamily: fonts.medium, color: colors.goldLight },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
+  linkText: { fontFamily: fonts.bold, color: colors.gold },
+  more: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  badge: {
+    position: 'absolute', top: 10, left: 10, backgroundColor: 'rgba(0,0,0,0.7)', color: colors.white,
+    fontFamily: fonts.bold, fontSize: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, overflow: 'hidden',
+  },
+  playWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  play: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', paddingLeft: 4 },
+  video: { width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000' },
+  poster: { width: '100%', aspectRatio: 16 / 9, backgroundColor: colors.surface3, padding: 16, justifyContent: 'flex-end' },
+  quote: { position: 'absolute', top: -10, left: 14, fontFamily: fonts.display, fontSize: 96, color: colors.lineGold },
+  fbTag: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
+  fbText: { fontFamily: fonts.bold, color: colors.white, fontSize: 12 },
+  posterTitle: { fontFamily: fonts.display, color: colors.white, fontSize: 18, paddingRight: 60 },
+});

@@ -6,6 +6,9 @@ desplegado en Vercel. Juigalpa, Chontales, Nicaragua.
 - Sitio público: `https://comunidadlacosecha.com`
 - Panel: `https://admin.comunidadlacosecha.com` (en local: `http://localhost:4321/admin`)
 
+- App móvil (Android/iOS, React Native + Expo): carpeta [`mobile/`](mobile/README.md) —
+  documentación técnica en `mobile/README.md` y funcional/Google Play en `mobile/FUNCIONALIDADES.md`.
+
 ## Desarrollo
 
 ```bash
