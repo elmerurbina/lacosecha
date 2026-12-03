@@ -9,11 +9,12 @@ import { sb } from './sb';
 export const BUCKET = 'media';
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const VIDEO_TYPES = ['video/mp4'];
+const AUDIO_TYPES = ['audio/mpeg', 'audio/mp3'];
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // antes de comprimir
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const MAX_DIMENSION = 2000;
 
-export type MediaKind = 'image' | 'video';
+export type MediaKind = 'image' | 'video' | 'audio';
 
 export function validateFile(file: File, kind: MediaKind): string | null {
   const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
@@ -21,6 +22,9 @@ export function validateFile(file: File, kind: MediaKind): string | null {
     if (!IMAGE_TYPES.includes(file.type) || !['jpg', 'jpeg', 'png', 'webp', 'avif'].includes(ext))
       return 'Formato no permitido. Usa JPG, PNG, WebP o AVIF.';
     if (file.size > MAX_IMAGE_BYTES) return 'La imagen supera 10 MB.';
+  } else if (kind === 'audio') {
+    if (!AUDIO_TYPES.includes(file.type) || ext !== 'mp3') return 'Solo se permiten audios MP3.';
+    if (file.size > MAX_VIDEO_BYTES) return 'El audio supera 50 MB. Expórtalo en MP3 a 64–96 kbps (mono) o usa YouTube.';
   } else {
     if (!VIDEO_TYPES.includes(file.type) || ext !== 'mp4') return 'Solo se permiten videos MP4.';
     if (file.size > MAX_VIDEO_BYTES) return 'El video supera 50 MB. Para prédicas largas usa el enlace de Facebook.';
@@ -49,8 +53,8 @@ export async function uploadMedia(file: File, kind: MediaKind, folder: string): 
   const problem = validateFile(file, kind);
   if (problem) throw new Error(problem);
   let body: Blob = file;
-  let ext = kind === 'video' ? 'mp4' : 'webp';
-  let contentType = kind === 'video' ? 'video/mp4' : 'image/webp';
+  let ext = kind === 'video' ? 'mp4' : kind === 'audio' ? 'mp3' : 'webp';
+  let contentType = kind === 'video' ? 'video/mp4' : kind === 'audio' ? 'audio/mpeg' : 'image/webp';
   if (kind === 'image') {
     body = await toWebp(file);
     if (file.type === 'image/avif') { ext = 'avif'; contentType = 'image/avif'; }

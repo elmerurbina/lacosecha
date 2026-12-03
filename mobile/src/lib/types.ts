@@ -115,5 +115,9 @@ export interface Sermon {
   date: string;
   videoUrl?: string | null;
   facebookUrl?: string | null;
+  /** Archivo MP3 de la prédica (solo audio). */
+  audioUrl?: string | null;
+  /** Enlace del video en YouTube. */
+  youtubeUrl?: string | null;
   cover?: string | null;
 }

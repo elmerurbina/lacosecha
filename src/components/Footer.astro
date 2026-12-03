@@ -43,7 +43,10 @@ const year = new Date().getFullYear();
   </div>
   <div class="container footer__bottom">
     <p>© {year} {siteInfo.name}. Todos los derechos reservados.</p>
-    <a href="/privacidad">Aviso de privacidad</a>
+    <nav class="footer__legal" aria-label="Legal">
+      <a href="/privacidad">Aviso de privacidad</a>
+      <a href="/terminos">Términos y condiciones</a>
+    </nav>
   </div>
 </footer>
 
@@ -84,4 +87,5 @@ const year = new Date().getFullYear();
   }
   .footer__bottom p { margin: 0; }
   .footer__bottom a { color: var(--muted); }
+  .footer__legal { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 </style>

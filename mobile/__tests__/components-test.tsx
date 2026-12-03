@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import { Linking } from 'react-native';
 import { EventCalendar } from '../src/components/EventCalendar';
@@ -134,5 +134,78 @@ describe('Listas y tarjetas', () => {
   it('SermonCard: sin contenido muestra «Contenido pendiente»', async () => {
     await render(<SermonCard />);
     expect(screen.getByText('Contenido pendiente')).toBeTruthy();
+  });
+
+  it('SermonCard: YouTube muestra la miniatura y carga el reproductor al tocar', async () => {
+    await render(<SermonCard sermon={{ id: 'y', title: 'Gracia', date: '2026-01-04', youtubeUrl: 'https://youtu.be/dQw4w9WgXcQ?t=90' }} />);
+    expect(JSON.stringify(screen.getByLabelText('Gracia').props.source)).toContain('https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
+    expect(screen.queryByTestId('webview')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Reproducir: Gracia'));
+    const html = screen.getByTestId('webview').props.accessibilityHint as string;
+    expect(html).toContain('src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?playsinline=1&amp;rel=0&amp;autoplay=1&amp;start=90&amp;enablejsapi=1&amp;origin=https%3A%2F%2Fcomunidadlacosecha.com"');
+    await fireEvent.press(screen.getByText('¿No se reproduce? Ver en YouTube'));
+    expect(Linking.openURL).toHaveBeenCalledWith('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=90s');
+  });
+
+  it('SermonCard: el audio MP3 se descarga solo al tocar «Escuchar» y se puede controlar', async () => {
+    const { __player: player } = jest.requireMock('expo-audio');
+    player.play.mockClear(); player.seekTo.mockClear();
+    await render(<SermonCard sermon={{ id: 'a', title: 'Esperanza', date: '2026-01-04', audioUrl: 'https://x.com/a.mp3' }} />);
+    expect(screen.getByText('Audio')).toBeTruthy();
+    expect(screen.queryByTestId('audio-player')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Escuchar el audio: Esperanza'));
+    expect(screen.getByTestId('audio-player')).toBeTruthy();
+    expect(player.play).toHaveBeenCalled();
+    expect(screen.getByText('1:15 / 1:02:05')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Adelantar 15 segundos'));
+    expect(player.seekTo).toHaveBeenLastCalledWith(90);
+    await fireEvent.press(screen.getByLabelText('Retroceder 15 segundos'));
+    expect(player.seekTo).toHaveBeenLastCalledWith(60);
+    const bar = screen.getByLabelText('Posición del audio');
+    expect(bar.props.accessibilityValue.text).toBe('1 minuto 15 segundos de 1 hora 2 minutos 5 segundos');
+    await fireEvent(bar, 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+    expect(player.seekTo).toHaveBeenLastCalledWith(90);
+  });
+
+  it('SermonCard: al salir de la app o cambiar de pestaña se pausan YouTube, video y audio', async () => {
+    const { AppState } = jest.requireActual('react-native');
+    let emit: (s: string) => void = () => {};
+    jest.spyOn(AppState, 'addEventListener').mockImplementation(((_: string, cb: (s: string) => void) => { emit = cb; return { remove: jest.fn() }; }) as never);
+    const inject = jest.requireMock('react-native-webview').__injectJavaScript as jest.Mock;
+    const audio = jest.requireMock('expo-audio').__player;
+    const video = jest.requireMock('expo-video').__player;
+    inject.mockClear(); audio.pause.mockClear(); video.pause.mockClear();
+
+    const yt = { id: 'y', title: 'Gracia', date: '2026-01-04', youtubeUrl: 'https://youtu.be/dQw4w9WgXcQ' };
+    const r = await render(<SermonCard sermon={yt} />);
+    await fireEvent.press(screen.getByLabelText('Reproducir: Gracia'));
+    await act(async () => { Object.defineProperty(AppState, 'currentState', { value: 'background', configurable: true }); emit('background'); });
+    expect(inject).toHaveBeenCalledWith(expect.stringContaining('pauseVideo'));
+    Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true });
+    await act(async () => emit('active'));
+
+    const both = { id: 'b', title: 'Amor', date: '2026-01-04', videoUrl: 'https://x.com/v.mp4', audioUrl: 'https://x.com/a.mp3' };
+    await r.rerender(<SermonCard sermon={both} active />);
+    await fireEvent.press(screen.getByLabelText('Reproducir: Amor'));
+    await fireEvent.press(screen.getByLabelText('Escuchar el audio: Amor'));
+    await r.rerender(<SermonCard sermon={both} active={false} />);
+    expect(video.pause).toHaveBeenCalled();
+    expect(audio.pause).toHaveBeenCalled();
+  });
+
+  it('SermonCard: Facebook vuelve a la portada al perder el foco', async () => {
+    const fb = { id: 'f', title: 'Paz', date: '2026-01-04', facebookUrl: 'https://www.facebook.com/lacosecha/videos/123456789/' };
+    const r = await render(<SermonCard sermon={fb} />);
+    await fireEvent.press(screen.getByLabelText('Reproducir: Paz'));
+    await waitFor(() => expect(screen.getByTestId('webview')).toBeTruthy());
+    await r.rerender(<SermonCard sermon={fb} active={false} />);
+    expect(screen.queryByTestId('webview')).toBeNull();
+    expect(screen.getByLabelText('Reproducir: Paz')).toBeTruthy();
+  });
+
+  it('SermonCard: video con audio muestra ambos', async () => {
+    await render(<SermonCard sermon={{ id: 'b', title: 'Amor', date: '2026-01-04', videoUrl: 'https://x.com/v.mp4', audioUrl: 'https://x.com/a.mp3' }} />);
+    expect(screen.getByLabelText('Reproducir: Amor')).toBeTruthy();
+    expect(screen.getByLabelText('Escuchar el audio: Amor')).toBeTruthy();
   });
 });

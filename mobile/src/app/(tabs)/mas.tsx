@@ -15,6 +15,7 @@ const ITEMS: { href: Href; icon: IoniconName; label: string; text: string }[] = 
   { href: '/contacto', icon: 'call', label: 'Contacto', text: 'WhatsApp, teléfono, correo y redes' },
   { href: '/oracion', icon: 'heart', label: 'Petición de oración', text: 'Oramos por ti' },
   { href: '/privacidad', icon: 'shield-checkmark', label: 'Aviso de privacidad', text: 'Cómo tratamos tu información' },
+  { href: '/terminos', icon: 'document-text', label: 'Términos y condiciones', text: 'Condiciones de uso de la app' },
   { href: '/ajustes', icon: 'settings', label: 'Ajustes y acerca de', text: 'Estadísticas, caché y versión' },
 ];
 

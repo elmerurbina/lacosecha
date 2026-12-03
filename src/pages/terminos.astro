@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import LegalDoc from '../components/LegalDoc.astro';
+import { getSiteInfo } from '../lib/content';
+import { termsSections } from '../lib/legal';
+const site = await getSiteInfo();
+---
+<Layout title="Términos y condiciones" description="Condiciones de uso del sitio web y de la aplicación móvil La Cosecha.">
+  <PageHero eyebrow="Legal" title="Términos y condiciones" />
+  <section class="section">
+    <LegalDoc sections={termsSections(site)}>
+      <p>Consulta también el <a href="/privacidad">aviso de privacidad</a>.</p>
+    </LegalDoc>
+  </section>
+</Layout>

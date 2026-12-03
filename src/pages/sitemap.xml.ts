@@ -3,7 +3,7 @@ import { nav } from '../data/nav';
 
 export const GET: APIRoute = ({ site }) => {
   const base = site ?? new URL('https://comunidadlacosecha.com');
-  const urls = [...nav.map((n) => n.href), '/privacidad']
+  const urls = [...nav.map((n) => n.href), '/privacidad', '/terminos']
     .map((p) => `  <url><loc>${new URL(p, base).href}</loc><changefreq>weekly</changefreq><priority>${p === '/' ? '1.0' : '0.8'}</priority></url>`)
     .join('\n');
   return new Response(

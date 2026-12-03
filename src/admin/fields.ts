@@ -5,6 +5,7 @@
 import { h, icon, toast } from './dom';
 import { sb, friendlyError } from './sb';
 import { parseFacebookUrl, facebookEmbedSrc, type FacebookLink } from '../lib/facebook';
+import { parseYouTubeUrl, youtubeEmbedSrc, youtubeWatchUrl } from '../lib/youtube';
 import { uploadMedia, removeMedia, type MediaKind } from './upload';
 import type { Field } from './resources';
 
@@ -88,9 +89,12 @@ export function buildField(field: Field, value: unknown): FieldControl {
     }
     case 'image':
     case 'video':
+    case 'audio':
       return mediaField(field, value as string | null, id, wrap, err);
     case 'geo':
       return geoField(field, value as GeoPoint | null, id, err, help, describedBy);
+    case 'youtube':
+      return youtubeField(field, (value as string | null) ?? null, id, err, help, describedBy, req);
     case 'facebook':
       return facebookField(field, (value as string | null) ?? null, id, err, help, describedBy, req);
     case 'gallery':
@@ -130,7 +134,7 @@ export function buildField(field: Field, value: unknown): FieldControl {
 }
 
 function mediaField(field: Field, initial: string | null, id: string, wrap: (c: HTMLElement, label?: boolean) => HTMLElement, err: HTMLElement): FieldControl {
-  const kind: MediaKind = field.type === 'video' ? 'video' : 'image';
+  const kind: MediaKind = field.type === 'video' || field.type === 'audio' ? field.type : 'image';
   const original = initial ?? null;
   let current = original;
   let uploading = false;
@@ -138,18 +142,20 @@ function mediaField(field: Field, initial: string | null, id: string, wrap: (c: 
   const uploadListeners: ((file: File, url: string) => void)[] = [];
 
   const preview = h('div', { class: 'media__preview' });
-  const input = h('input', { id, type: 'file', class: 'sr-only', accept: kind === 'image' ? 'image/jpeg,image/png,image/webp,image/avif' : 'video/mp4' });
+  const input = h('input', { id, type: 'file', class: 'sr-only', accept: kind === 'image' ? 'image/jpeg,image/png,image/webp,image/avif' : kind === 'audio' ? 'audio/mpeg,.mp3' : 'video/mp4' });
   const status = h('span', { class: 'media__status', role: 'status' });
   const removeBtn = h('button', { type: 'button', class: 'abtn abtn--ghost abtn--sm' }, icon('trash', 16), 'Quitar');
-  const pickLabel = h('label', { for: id, class: 'abtn abtn--ghost abtn--sm' }, icon('upload', 16), kind === 'image' ? 'Subir imagen' : 'Subir video');
+  const pickLabel = h('label', { for: id, class: 'abtn abtn--ghost abtn--sm' }, icon('upload', 16), kind === 'image' ? 'Subir imagen' : kind === 'audio' ? 'Subir audio' : 'Subir video');
 
   const render = () => {
     preview.replaceChildren(
       current
         ? kind === 'image'
           ? h('img', { src: current, alt: 'Vista previa' })
-          : h('video', { src: current, controls: true, preload: 'metadata' })
-        : h('div', { class: 'media__empty' }, icon(kind === 'image' ? 'image' : 'play', 28), h('span', null, kind === 'image' ? 'Sin imagen' : 'Sin video')),
+          : kind === 'audio'
+            ? h('audio', { src: current, controls: true, preload: 'metadata' })
+            : h('video', { src: current, controls: true, preload: 'metadata' })
+        : h('div', { class: 'media__empty' }, icon(kind === 'image' ? 'image' : 'play', 28), h('span', null, kind === 'image' ? 'Sin imagen' : kind === 'audio' ? 'Sin audio' : 'Sin video')),
     );
     removeBtn.hidden = !current;
   };
@@ -160,7 +166,7 @@ function mediaField(field: Field, initial: string | null, id: string, wrap: (c: 
     if (!file) return;
     err.textContent = '';
     uploading = true;
-    status.textContent = kind === 'image' ? 'Optimizando y subiendo…' : 'Subiendo video…';
+    status.textContent = kind === 'image' ? 'Optimizando y subiendo…' : kind === 'audio' ? 'Subiendo audio…' : 'Subiendo video…';
     pickLabel.classList.add('is-busy');
     try {
       const url = await uploadMedia(file, kind, field.folder ?? 'general');
@@ -369,6 +375,61 @@ function geoField(field: Field, initial: GeoPoint | null, id: string, err: HTMLE
     },
     replaced: () => [], uploaded: () => [], discarded: () => [],
     busy: () => watchId !== null,
+  };
+}
+
+/* ---------- Enlace de YouTube: se normaliza al enlace estándar del video ---------- */
+function youtubeField(field: Field, initial: string | null, id: string, err: HTMLElement, help: HTMLElement | null, describedBy: string, req: Node | null): FieldControl {
+  const input = h('input', { id, type: 'url', inputmode: 'url', maxLength: 600, placeholder: field.placeholder, 'aria-describedby': describedBy, autocomplete: 'off' });
+  input.value = initial ?? '';
+  const status = h('p', { class: 'fb__status', role: 'status', 'aria-live': 'polite' });
+  const previewBox = h('div', { class: 'fb__preview', hidden: true });
+  const testBtn = h('button', { type: 'button', class: 'abtn abtn--ghost abtn--sm' }, icon('play', 15), 'Probar reproductor');
+
+  const normalize = () => {
+    const v = input.value.trim();
+    previewBox.hidden = true; previewBox.replaceChildren();
+    const link = v ? parseYouTubeUrl(v) : null;
+    testBtn.hidden = !link;
+    if (!v) { status.textContent = ''; return; }
+    if (link) {
+      input.value = youtubeWatchUrl(link);
+      status.textContent = '✓ Enlace de YouTube listo para el reproductor.'; status.dataset.tone = 'ok';
+    } else {
+      status.textContent = 'No se reconoce el enlace. Copia el enlace del video desde YouTube (botón «Compartir»).'; status.dataset.tone = 'warn';
+    }
+  };
+  input.addEventListener('change', normalize);
+  input.addEventListener('paste', () => setTimeout(normalize, 0));
+  testBtn.addEventListener('click', () => {
+    const link = parseYouTubeUrl(input.value.trim());
+    if (!link) return;
+    if (!previewBox.hidden) { previewBox.hidden = true; previewBox.replaceChildren(); return; }
+    previewBox.replaceChildren(
+      h('iframe', { src: youtubeEmbedSrc(link, false), title: 'Vista previa del reproductor de YouTube', allow: 'autoplay; encrypted-media; picture-in-picture; web-share', allowFullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' }),
+      h('p', { class: 'field-help' }, 'Si aquí aparece un error, el video es privado o su dueño desactivó la opción de insertarlo.'));
+    previewBox.hidden = false;
+  });
+  testBtn.hidden = !parseYouTubeUrl(input.value);
+
+  const el = h('div', { class: 'afield afield--full afield--facebook' },
+    h('label', { for: id }, field.label, req),
+    input, help,
+    h('div', { class: 'fb__actions' }, testBtn),
+    status, previewBox, err);
+
+  return {
+    field, el,
+    get: () => input.value.trim() || null,
+    focus: () => input.focus(),
+    showError: (m) => { err.textContent = m; },
+    validate: () => {
+      const v = input.value.trim();
+      if (!v) return field.required ? 'Este campo es obligatorio.' : null;
+      return parseYouTubeUrl(v) ? null : 'Pega un enlace de un video de YouTube (https://www.youtube.com/… o https://youtu.be/…).';
+    },
+    replaced: () => [], uploaded: () => [], discarded: () => [],
+    busy: () => false,
   };
 }
 

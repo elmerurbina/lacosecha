@@ -64,6 +64,7 @@ export default function RootLayout() {
         <Stack.Screen name="contacto" options={{ title: 'Contacto' }} />
         <Stack.Screen name="oracion" options={{ title: 'Petición de oración' }} />
         <Stack.Screen name="privacidad" options={{ title: 'Aviso de privacidad' }} />
+        <Stack.Screen name="terminos" options={{ title: 'Términos y condiciones' }} />
         <Stack.Screen name="ajustes" options={{ title: 'Ajustes y acerca de' }} />
         <Stack.Screen name="+not-found" options={{ title: 'No encontrado' }} />
       </Stack>

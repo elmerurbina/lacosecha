@@ -62,6 +62,7 @@ export default function Ajustes() {
           Solo pantallas vistas y toques en botones de contacto, con un identificador aleatorio. Al desactivarlas se borra ese identificador.
         </Body>
         <Button variant="ghost" icon="shield-checkmark" label="Aviso de privacidad" onPress={() => router.push('/privacidad')} />
+        <Button variant="ghost" icon="document-text" label="Términos y condiciones" onPress={() => router.push('/terminos')} />
         <Button variant="ghost" icon="mail" label="Solicitar eliminación de mis datos" onPress={() => openLink(`mailto:${site.email}?subject=${encodeURIComponent('Solicitud de eliminación de datos (app)')}`)} />
       </Card>
 

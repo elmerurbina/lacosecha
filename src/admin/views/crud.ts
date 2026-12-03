@@ -122,7 +122,7 @@ async function deleteRow(r: Resource, row: Row): Promise<boolean> {
   const { error } = await sb.from(r.table).delete().eq('id', row.id);
   if (error) { toast(friendlyError(error), 'error'); return false; }
   // Borrar archivos propios asociados
-  r.fields.filter((f) => f.type === 'image' || f.type === 'video').forEach((f) => removeMedia(row[f.key]));
+  r.fields.filter((f) => f.type === 'image' || f.type === 'video' || f.type === 'audio').forEach((f) => removeMedia(row[f.key]));
   // Galería: borrar cada foto/video, y la imagen heredada si no estaba en la lista.
   if (r.fields.some((f) => f.type === 'gallery')) {
     const urls = new Set<string>((Array.isArray(row.media) ? row.media : []).map((m: { url?: string }) => m?.url).filter((u: string | undefined): u is string => !!u));

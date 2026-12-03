@@ -53,21 +53,25 @@ mobile/
 │   │   ├── (tabs)/          Pestañas: Inicio, Horarios, Eventos, Prédicas, Más
 │   │   ├── quienes-somos.tsx, ministerios.tsx, celulas.tsx, contacto.tsx, oracion.tsx
 │   │   ├── privacidad.tsx   Aviso de privacidad dentro de la app (requisito de Play)
+│   │   ├── terminos.tsx     Términos y condiciones
 │   │   └── ajustes.tsx      Estadísticas on/off, borrar caché, versión
-│   ├── components/          UI (tarjetas, calendario, reproductor, mapa, formulario…)
+│   ├── components/          UI (tarjetas, calendario, reproductores de video y audio, mapa, formulario…)
 │   ├── hooks/useContent.ts  Datos con caché sin conexión (stale-while-revalidate)
+│   ├── hooks/useMediaActive.ts  Pausa videos y audios al cambiar de pestaña o salir de la app
 │   └── lib/                 Lógica sin interfaz (probada con Jest)
 │       ├── config.ts        URL/clave pública de Supabase y dominio del sitio (desde app.json → extra)
 │       ├── content.ts       Consultas PostgREST (equivalente a src/lib/content.ts de la web)
 │       ├── seed.ts          Datos de respaldo (copia de src/data/seed.ts de la web)
 │       ├── calendar.ts      Semana actual, cuadrícula mensual, enlaces de Google Calendar
 │       ├── facebook.ts      Enlaces de Facebook → reproductor embebido
+│       ├── youtube.ts       Enlaces de YouTube → reproductor youtube-nocookie (copia del sitio)
+│       ├── legal.ts         Textos del aviso de privacidad y los términos (copia exacta del sitio)
 │       ├── prayer.ts        Validación y envío de peticiones de oración
 │       ├── analytics.ts     Estadísticas anónimas (misma tabla `interactions` que la web)
 │       ├── links.ts         Apertura segura de enlaces externos
 │       ├── storage.ts       AsyncStorage sin excepciones
 │       └── theme.ts, utils.ts, types.ts, sermons.ts
-└── __tests__/               96 pruebas (lógica, caché, componentes, navegación)
+└── __tests__/               240 pruebas (lógica, caché, componentes, navegación, seguridad, accesibilidad)
 ```
 
 ### Correspondencia web → app
@@ -77,10 +81,10 @@ mobile/
 | `/` (index.astro) | Pestaña **Inicio** |
 | `/horarios` (WeekCalendar + mapa) | Pestaña **Horarios** (`WeekSchedule`, `MapEmbed`) |
 | `/eventos` (Calendar, anuncios, galería) | Pestaña **Eventos** (`EventCalendar`, `AnnouncementList`, `Gallery`) |
-| `/predicas` (SermonCard) | Pestaña **Prédicas** (`SermonCard`: MP4 nativo / Facebook) |
+| `/predicas` (SermonCard) | Pestaña **Prédicas** (`SermonCard`: MP4 nativo, YouTube, Facebook y audio MP3 con `AudioPlayer`) |
 | `/quienes-somos`, `/ministerios`, `/celulas`, `/contacto` | Pantallas del menú **Más** |
 | `PrayerForm.astro` (`/contacto#oracion`) | Pantalla **Petición de oración** |
-| `/privacidad` | Pantalla **Aviso de privacidad** |
+| `/privacidad`, `/terminos` (`lib/legal.ts`) | Pantallas **Aviso de privacidad** y **Términos y condiciones** (mismo texto) |
 | `lib/lightbox.ts` | `MediaViewer` (visor de fotos y videos a pantalla completa) |
 | `supabase-client.ts → track()` | `lib/analytics.ts` (con opción de desactivar) |
 
@@ -103,6 +107,25 @@ servidor. Por eso el sitio expone `GET https://comunidadlacosecha.com/api/sermon
 (`src/pages/api/sermon-videos.json.ts`): devuelve `{ idPrédica: enlaceReproducible }` solo para prédicas publicadas,
 sin parámetros de entrada (no es un resolvedor abierto) y con caché de 1 h. La app lo consulta al cargar las prédicas;
 si no responde, intenta resolverlo en el teléfono y, como último recurso, abre el video en Facebook.
+
+### Prédicas: video, YouTube, Facebook y audio
+
+Cada prédica puede tener (columnas de `sermons`): `video_url` (MP4 subido), `youtube_url`, `facebook_url` y
+`audio_url` (MP3 subido). Las dos últimas columnas nuevas las crea `supabase/006_sermon_audio_youtube.sql`.
+La app consulta `select=*`, así que funciona antes y después de ejecutar esa migración.
+
+| Medio | Cómo se reproduce en la app |
+|---|---|
+| MP4 | `expo-video` con controles nativos y pantalla completa; se descarga solo al tocar «reproducir». |
+| YouTube | Miniatura (`i.ytimg.com`) con botón; al tocar, WebView con el reproductor oficial de `youtube-nocookie.com` dentro de un `<iframe>` servido con `baseUrl` del sitio (YouTube exige *Referer*; sin él muestra el error 153). |
+| Facebook | Igual que antes (fachada + `plugins/video.php`). |
+| MP3 | `expo-audio` (`AudioPlayer`): reproducir/pausar, barra de progreso táctil, ±15 s y tiempo. Si la prédica también tiene video, el audio aparece debajo («Escuchar el audio»). Un solo audio a la vez. |
+
+**Sin reproducción en segundo plano**: al cambiar de pestaña o salir de la app se pausa todo (`useMediaActive`):
+`expo-video`/`expo-audio` con `pause()`, YouTube con `pauseVideo` por `postMessage` (`enablejsapi=1`, conserva la
+posición) y Facebook vuelve a su portada. Así lo exigen las condiciones del reproductor de YouTube, y la app no necesita
+`FOREGROUND_SERVICE_MEDIA_PLAYBACK` ni notificaciones (`expo-audio` con `enableBackgroundPlayback: false`,
+`recordAudioAndroid: false`, `microphonePermission: false`).
 
 ### Escrituras
 
@@ -134,10 +157,18 @@ todo lo que va en el APK/AAB es público. Los permisos reales los imponen las po
 - Solo HTTPS (`usesCleartextTraffic=false`); los WebViews usan `mixedContentMode="never"`,
   `allowFileAccess=false` y una lista blanca de navegación:
   - mapa: solo `google.com/maps … output=embed`; todo lo demás se abre en Google Maps;
-  - reproductor de Facebook: solo `facebook.com`, `fbcdn.net`, `facebook.net`.
+  - reproductor de Facebook: solo `facebook.com`, `fbcdn.net`, `facebook.net`;
+  - reproductor de YouTube: solo `youtube(-nocookie).com/embed/…`; el logo y «Ver en YouTube» se abren en la app de YouTube.
+- Solo se aceptan URLs `https://` de contenido (`resolveUrl`); los enlaces de YouTube se validan (ID de 11 caracteres)
+  y se escapan dentro del HTML del WebView.
 - `openLink` solo abre esquemas `https:`, `tel:`, `mailto:`, `geo:`, `whatsapp:`.
 - `allowBackup=false`: el identificador anónimo y la caché no viajan a copias de seguridad.
 - Sin cuentas, sin tokens de usuario, sin datos sensibles guardados en el dispositivo.
+- `security-test.ts` verifica en cada `npm test`: que no haya claves secretas ni JWT en el código, que no haya URLs `http://`,
+  los permisos bloqueados, la configuración de audio/video, los esquemas de `openLink`, los atributos de todos los WebViews
+  y que el aviso de privacidad de la app sea idéntico al del sitio.
+- `npm audit --omit=dev`: sin vulnerabilidades altas ni críticas. Quedan avisos moderados de `minimatch`/`glob` dentro de las
+  herramientas de línea de comandos de Expo (`@expo/fingerprint`), que no se incluyen en la app; se resuelven al actualizar Expo.
 
 ## 4. Cumplimiento de Google Play (checklist técnico)
 
@@ -147,14 +178,15 @@ todo lo que va en el APK/AAB es público. Los permisos reales los imponen las po
 | **Formato AAB** | Perfil `production` de EAS → `app-bundle`. |
 | **Firma** | EAS genera y guarda la clave de subida; activar **Play App Signing** en Play Console. |
 | **versionCode** | `appVersionSource: remote` + `autoIncrement` en EAS: cada build de producción sube el número. |
-| **Permisos mínimos** | Solo `INTERNET`. Se bloquean explícitamente (`blockedPermissions`) ubicación, cámara, micrófono, almacenamiento, medios, `SYSTEM_ALERT_WINDOW`, `VIBRATE`, servicios en primer plano y `AD_ID`. No hay permisos peligrosos, así que no hace falta pantalla de solicitud de permisos. |
-| **Servicios en primer plano** | `expo-video` con `supportsBackgroundPlayback: false` → no se declara `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (evita el formulario de declaración). |
+| **Permisos mínimos** | Solo permisos normales (`INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `MODIFY_AUDIO_SETTINGS`). Se bloquean explícitamente (`blockedPermissions`) ubicación, cámara, micrófono, almacenamiento, medios, `SYSTEM_ALERT_WINDOW`, `VIBRATE`, servicios en primer plano y `AD_ID`. No hay permisos peligrosos, así que no hace falta pantalla de solicitud de permisos. |
+| **Servicios en primer plano** | `expo-video` con `supportsBackgroundPlayback: false` y `expo-audio` con `enableBackgroundPlayback: false` → no se declara `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (evita el formulario de declaración). |
+| **YouTube** | Reproductor oficial embebido (sin descargar ni extraer el video, sin ocultar anuncios ni marca) y pausa al salir de la pantalla: cumple las condiciones de YouTube. Los términos enlazan las condiciones de YouTube y la política de Google. |
 | **ID de publicidad** | No se usa; `AD_ID` bloqueado. En Play Console responder «No» a «¿Usa el ID de publicidad?». |
 | **Edge-to-edge (Android 15+)** | RN 0.88 dibuja de borde a borde; las pantallas usan `react-native-safe-area-context`, la barra de pestañas y los encabezados aplican los márgenes. |
 | **Gesto «atrás» predictivo** | `predictiveBackGestureEnabled: true` (`enableOnBackInvokedCallback`). |
-| **Política de privacidad** | En la app (Más → Aviso de privacidad) y en `https://comunidadlacosecha.com/privacidad` (actualizada para cubrir la app). |
+| **Política de privacidad** | En la app (Más → Aviso de privacidad) y en `https://comunidadlacosecha.com/privacidad`; mismo texto (`lib/legal.ts`). Términos en Más → Términos y condiciones y `/terminos`. |
 | **Eliminación de datos** | No hay cuentas. Ajustes ofrece desactivar estadísticas (borra el ID), borrar caché y un correo para solicitar eliminación de peticiones. |
-| **Accesibilidad** | Áreas táctiles ≥ 48 dp, `accessibilityRole/Label/State` en controles, regiones `live` en errores y estados, íconos decorativos ocultos a TalkBack, textos con contraste alto sobre fondo oscuro. |
+| **Accesibilidad** | Áreas táctiles ≥ 48 dp, `accessibilityRole/Label/State` en controles, regiones `live` en errores y estados, íconos decorativos ocultos a TalkBack. `accessibility-test.tsx` recorre las 13 pantallas y exige rol y nombre en cada control y descripción en cada imagen, y comprueba el contraste WCAG AA (≥ 4.5:1) de todos los colores de texto. La barra del audio es «ajustable» (TalkBack: deslizar arriba/abajo = ±15 s). |
 | **Tamaño** | `enableMinifyInReleaseBuilds` (R8) y `enableShrinkResourcesInReleaseBuilds`. |
 | **Contenido generado por usuarios** | Las peticiones de oración **no se publican**; solo las lee el equipo pastoral. No aplica la política de UGC. |
 
@@ -183,12 +215,17 @@ todo lo que va en el APK/AAB es público. Los permisos reales los imponen las po
 
 ### Verificación realizada (v1.0.0)
 
-- `npm test` (96 pruebas), `npm run typecheck`, `npx eslint .`, `npm run doctor` (20/20): OK.
+- `npm test` (240 pruebas), `npm run typecheck`, `npx eslint .`, `npm run doctor` (20/20): OK.
 - `gradlew bundleRelease assembleRelease`: OK. Manifiesto final: `minSdk 24`, `targetSdk 36`, `compileSdk 37`;
   permisos solo normales (`INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, el de *install referrer* y uno interno de
   receptores no exportados), ningún permiso peligroso.
 - APK de release instalado en emulador: portada con datos reales de Supabase, horarios, mapa (Google Maps en iframe),
   calendario, prédicas, células, formulario de oración y menú «Más» verificados visualmente (capturas en `store/screenshots/`).
+- Prédicas en el emulador (versión de release, 2 de diciembre de 2026): video de YouTube reproducido dentro de la app,
+  audio MP3 con avance de 15 s, y pausa comprobada al cambiar de pestaña y al salir con el botón Inicio
+  (`dumpsys audio` sin reproductores activos en segundo plano). Manifiesto: solo permisos normales (se suma
+  `MODIFY_AUDIO_SETTINGS`, de `expo-audio`) y ningún servicio en primer plano. Aviso de privacidad, términos y enlaces
+  `lacosecha://terminos` verificados.
 
 ### Compilar en local (sin EAS)
 
@@ -216,7 +253,7 @@ El proyecto generado firma con la clave de *debug*; para Play hay que configurar
 
 ## 6. Pruebas
 
-`npm test` ejecuta 96 pruebas con **jest-expo** y **@testing-library/react-native**:
+`npm test` ejecuta 240 pruebas con **jest-expo** y **@testing-library/react-native**:
 
 - `utils-test.ts` — formatos de fecha/hora, hora de Nicaragua (UTC-6), enlaces de WhatsApp/Maps, coordenadas, configuración.
 - `calendar-test.ts` — próxima reunión y enlaces de Google Calendar, cuadrícula mensual/semanal, próximos eventos, agrupación de prédicas.
@@ -225,13 +262,19 @@ El proyecto generado firma con la clave de *debug*; para Play hay que configurar
 - `content-test.tsx` — consultas PostgREST, mezcla de ajustes, enlaces de video resueltos por el sitio, caché sin conexión de `useContent`.
 - `components-test.tsx` — horario semanal, calendario (mes/semana/día), formulario de oración, contacto, ministerios, células, galería, prédicas.
 - `screens-test.tsx` — la app completa con Expo Router: cada pantalla se muestra y la navegación funciona.
+- `youtube-test.ts` — enlaces de YouTube (watch, youtu.be, shorts, live, embed, tiempo de inicio), enlaces rechazados, lista blanca y HTML del reproductor, columnas nuevas de `sermons`.
+- `security-test.ts` — secretos, HTTPS, permisos y manifiesto, enlaces externos, WebViews, límites del formulario, coherencia del aviso de privacidad y los términos.
+- `accessibility-test.tsx` — rol y nombre de cada control y descripción de cada imagen en las 13 pantallas; contraste de colores.
 
-Los módulos nativos (video, WebView, almacenamiento, márgenes seguros) se simulan en `jest.setup.ts`
+Los módulos nativos (video, audio, WebView, almacenamiento, márgenes seguros) se simulan en `jest.setup.ts`
 y ninguna prueba sale a la red.
 
 ## 7. Mantenimiento
 
 - **Tipos y datos de respaldo**: `src/lib/types.ts` y `src/lib/seed.ts` son copias de los del sitio.
   Si se agrega un campo en Supabase, actualizar ambos proyectos.
+- **Textos legales**: se editan en `src/lib/legal.ts` del sitio y se copian a `mobile/src/lib/legal.ts`
+  (una prueba falla si difieren). Actualiza `LEGAL_UPDATED`.
+- **YouTube**: `src/lib/youtube.ts` es la misma lógica en el sitio y en la app.
 - **Nuevo módulo del panel**: agregar su consulta en `lib/content.ts` (`loaders` y `fallbacks`), y la pantalla en `src/app/`.
 - **Actualizar Expo**: `npx expo install expo@latest --fix`, luego `npm run doctor`, `npm test`.

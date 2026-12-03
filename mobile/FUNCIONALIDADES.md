@@ -11,7 +11,7 @@ y respuestas listas para copiar en **Google Play Console**.
 
 Es la app oficial de la iglesia. Reúne en el teléfono todo lo que ofrece el sitio web
 `comunidadlacosecha.com`: horarios de culto, ubicación, calendario de eventos, anuncios, fotografías,
-prédicas en video, ministerios, células (grupos en hogares), medios de contacto y el envío de peticiones
+prédicas en video y audio, ministerios, células (grupos en hogares), medios de contacto y el envío de peticiones
 de oración. El contenido lo actualiza el equipo de la iglesia desde su panel administrativo y aparece
 en la app automáticamente.
 
@@ -26,7 +26,8 @@ en la app automáticamente.
 ### Navegación
 
 Barra inferior con cinco pestañas: **Inicio**, **Horarios**, **Eventos**, **Prédicas** y **Más**.
-En «Más» están Quiénes somos, Ministerios, Células, Contacto, Petición de oración, Aviso de privacidad y Ajustes.
+En «Más» están Quiénes somos, Ministerios, Células, Contacto, Petición de oración, Aviso de privacidad,
+Términos y condiciones y Ajustes.
 En todas las pantallas se puede **deslizar hacia abajo para actualizar** el contenido.
 
 ### Inicio
@@ -57,8 +58,14 @@ En todas las pantallas se puede **deslizar hacia abajo para actualizar** el cont
 ### Prédicas
 - Las 4 prédicas más recientes y el **catálogo completo** desplegable, agrupado por **mes y año**.
 - Videos propios (MP4) con el **reproductor nativo** (pantalla completa); solo se descargan al tocar «reproducir».
+- Videos de **YouTube** con el reproductor oficial de YouTube **dentro de la app** (miniatura del video como portada;
+  sirven enlaces normales, youtu.be, Shorts y transmisiones en vivo, incluso con minuto de inicio).
 - Videos de **Facebook** con su reproductor dentro de la app; los enlaces «Compartir» se convierten con ayuda del sitio web y, si no se puede, el video se abre en la app de Facebook.
-- Fecha, predicador y descripción de cada mensaje; enlace a la página de Facebook de la iglesia.
+- **Audio MP3** con reproductor propio: reproducir/pausar, barra de progreso (tocar para saltar), retroceder y
+  adelantar 15 segundos y duración. Si la prédica también tiene video, se puede elegir **solo escuchar** (ahorra datos).
+  Solo suena un audio a la vez.
+- Los videos y audios **se pausan al cambiar de pestaña o salir de la app** (no hay reproducción en segundo plano).
+- Fecha, predicador y descripción de cada mensaje (las largas, con «Ver más»); enlace a la página de Facebook de la iglesia.
 
 ### Quiénes somos
 Historia (fundada el 20 de diciembre de 2025), misión, visión, valores y liderazgo
@@ -80,23 +87,35 @@ cada uno abre directamente la aplicación correspondiente.
 ### Petición de oración
 - Campos: nombre (opcional), teléfono o correo (opcional), petición (obligatoria, 10 a 1500 caracteres, con contador).
 - Opción **«Mantener mi petición confidencial»** (activada por defecto).
-- **Consentimiento explícito** obligatorio, con enlace al aviso de privacidad.
+- **Consentimiento explícito** obligatorio, con enlaces al aviso de privacidad y a los términos.
 - Mensajes claros de éxito o error, y alternativa por WhatsApp si no hay conexión.
 - Protección contra abuso: máximo 3 envíos por hora desde el teléfono, además del límite del servidor.
 - Las peticiones **solo las lee el equipo pastoral**; nunca se publican. Se **eliminan a los 3 meses**.
 
-### Aviso de privacidad
-Texto completo dentro de la app (y en `https://comunidadlacosecha.com/privacidad`).
+### Aviso de privacidad y términos y condiciones
+Textos completos dentro de la app, idénticos a los del sitio (`https://comunidadlacosecha.com/privacidad` y
+`https://comunidadlacosecha.com/terminos`).
+
+- **Aviso de privacidad** (12 apartados): responsable, datos que se recopilan (peticiones, estadísticas anónimas,
+  datos técnicos, datos guardados en el teléfono), lo que **no** se recopila, finalidades, proveedores (Supabase, Vercel)
+  y transferencia internacional, contenido de terceros (Google Maps, YouTube, Facebook) con enlaces a sus políticas,
+  plazos de conservación (peticiones 3 meses, estadísticas 2 años), seguridad, derechos según la Ley N.º 787 y cómo
+  ejercerlos, menores de edad y cambios.
+- **Términos y condiciones**: aceptación, el servicio, uso permitido, peticiones de oración (incluye que **no es un
+  servicio de emergencias** y los números 118, 115 y 128), propiedad intelectual, servicios de terceros (con enlaces a los
+  términos de YouTube, Google Maps y Meta), disponibilidad y responsabilidad, privacidad, cambios y ley aplicable.
 
 ### Ajustes y acerca de
 - Activar/desactivar las **estadísticas anónimas de uso** (al desactivarlas se borra el identificador aleatorio).
+- Accesos al aviso de privacidad y a los términos.
 - **Solicitar la eliminación de datos** por correo.
 - **Borrar datos guardados** (copia sin conexión e imágenes).
 - Versión de la app y enlace al sitio web.
 
 ### Accesibilidad
-Compatible con **TalkBack** (botones y controles con nombre y función), áreas táctiles de al menos 48 dp,
-alto contraste (texto claro sobre fondo oscuro), respeta el tamaño de letra del sistema y el gesto «atrás» predictivo.
+Compatible con **TalkBack** (botones y controles con nombre y función, verificado por pruebas automáticas en las 13
+pantallas), áreas táctiles de al menos 48 dp, contraste WCAG AA (≥ 4.5:1) en todos los colores de texto, barra del
+audio ajustable con TalkBack (±15 s), respeta el tamaño de letra del sistema y el gesto «atrás» predictivo.
 
 ---
 
@@ -119,7 +138,7 @@ Ten a mano todo lo de tu iglesia:
 • CÓMO LLEGAR: mapa del templo y navegación directa con Google Maps.
 • EVENTOS: calendario por mes, semana o día, con los cultos semanales y las actividades especiales.
 • ANUNCIOS Y GALERÍA: comunicados de la iglesia y fotografías de nuestra comunidad.
-• PRÉDICAS: mira los mensajes de nuestros cultos, organizados por mes y año.
+• PRÉDICAS: mira o escucha los mensajes de nuestros cultos (video, YouTube, Facebook o audio), organizados por mes y año.
 • MINISTERIOS: conoce Generación de Fuego, Escuela de Líderes, Discipulado, Programa Esperanza, Evangelismo, Alabanza, Intercesión y Multimedia.
 • CÉLULAS: encuentra el grupo de crecimiento más cercano a tu casa, con su ubicación en el mapa.
 • PETICIÓN DE ORACIÓN: envía tu petición de forma confidencial; nuestro equipo de intercesión orará por ti.
@@ -161,7 +180,7 @@ por capturas de un teléfono real. No agregar textos engañosos ni marcos con lo
 - Teléfono: `+505 8404 0236` (opcional)
 
 **Política de privacidad (URL)**: `https://comunidadlacosecha.com/privacidad`
-*(publicar en Vercel la versión actualizada de `src/pages/privacidad.astro`, que ya menciona la app, antes de enviar a revisión).*
+*(publicar en Vercel la versión actualizada del sitio —aviso de privacidad ampliado y la nueva página `/terminos`— antes de enviar a revisión).*
 
 ---
 
@@ -209,11 +228,16 @@ considera «compartir»).
 | Información personal → **Dirección de correo** | Sí | No | Sí | Funcionalidad de la app (contacto pastoral) | Campo opcional «teléfono o correo». |
 | Información personal → **Número de teléfono** | Sí | No | Sí | Funcionalidad de la app (contacto pastoral) | Campo opcional «teléfono o correo». |
 | Mensajes → **Otros mensajes en la app** | Sí | No | Sí | Funcionalidad de la app | Texto de la petición de oración (solo si se envía una). |
-| Actividad en la app → **Interacciones con la app** | Sí | No | Sí (se desactiva en Ajustes) | Estadísticas | Pantallas abiertas y toques en botones de contacto/redes. |
+| Actividad en la app → **Interacciones con la app** | Sí | No | Sí (se desactiva en Ajustes) | Estadísticas | Pantallas abiertas y toques en botones de contacto, redes y «Ver en YouTube/Facebook». |
 | Identificadores del dispositivo u otros → **ID del dispositivo u otro** | Sí | No | Sí (se desactiva en Ajustes) | Estadísticas | Identificador aleatorio generado por la app (no es el ID de Android ni el de publicidad). |
 
 **No recopila**: ubicación, contactos, fotos/videos, archivos, audio, calendario, información financiera,
 de salud, historial web, ID de publicidad ni registros de fallos.
+
+**Reproductores de YouTube y Facebook y mapas de Google**: son contenido de esas empresas que se carga solo cuando la
+persona lo abre (y las miniaturas de YouTube); la app no recibe ni envía datos del usuario a través de ellos, así que no se
+declaran como datos recopilados o compartidos por la app. El aviso de privacidad sí lo explica y enlaza sus políticas.
+El audio de las prédicas se **reproduce**, no se graba: la app no tiene permiso de micrófono.
 
 **Procesamiento efímero**: No. **Tratamiento de datos de menores**: no está dirigida a menores de 13 años.
 
@@ -222,7 +246,8 @@ de salud, historial web, ID de publicidad ni registros de fallos.
 
 ## 7. Requisitos previos a la publicación
 
-- [ ] Publicar en el sitio la versión actualizada de `/privacidad` (cubre la app).
+- [ ] Ejecutar en el SQL Editor de Supabase `supabase/006_sermon_audio_youtube.sql` (agrega audio MP3 y YouTube a las prédicas y permite subir MP3).
+- [ ] Publicar en el sitio la versión actualizada de `/privacidad` y la nueva página `/terminos`.
 - [ ] Publicar el sitio con el nuevo endpoint `/api/sermon-videos.json` (permite reproducir dentro de la app los videos de Facebook guardados como enlace «Compartir»).
 - [ ] Crear el proyecto en EAS (`eas init`) y compilar el AAB (`npm run build:android`).
 - [ ] Crear la app en Play Console, subir el AAB a **Prueba interna** y activar **Play App Signing**.

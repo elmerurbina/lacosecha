@@ -1,0 +1,41 @@
+---
+/** Renderiza un documento legal (src/lib/legal.ts). */
+import type { LegalSection } from '../lib/legal';
+import { LEGAL_UPDATED } from '../lib/legal';
+
+interface Props { sections: LegalSection[] }
+const { sections } = Astro.props;
+const external = (url: string) => url.startsWith('https://');
+---
+<div class="container prose">
+  <p class="prose__updated">Última actualización: {LEGAL_UPDATED}</p>
+  <nav class="prose__toc" aria-label="Contenido">
+    <ol>{sections.map((s, i) => <li><a href={`#s${i + 1}`}>{s.title}</a></li>)}</ol>
+  </nav>
+  {sections.map((s, i) => (
+    <section aria-labelledby={`s${i + 1}`}>
+      <h2 id={`s${i + 1}`}>{i + 1}. {s.title}</h2>
+      {s.blocks.map((b) =>
+        typeof b === 'string' ? <p>{b}</p>
+        : 'lead' in b ? <p><strong>{b.lead}</strong> {b.text}</p>
+        : 'list' in b ? <ul>{b.list.map((li) => <li>{li}</li>)}</ul>
+        : <ul class="prose__links">{b.links.map((l) => <li><a href={l.url} {...(external(l.url) ? { target: '_blank', rel: 'noopener' } : {})}>{l.label}</a></li>)}</ul>
+      )}
+    </section>
+  ))}
+  <slot />
+</div>
+
+<style>
+  .prose { max-width: 760px; }
+  .prose h2 { font-size: 1.5rem; margin-top: 2em; scroll-margin-top: 96px; }
+  .prose p, .prose li { color: var(--text); }
+  .prose strong { color: var(--white); }
+  .prose ul { padding-left: 1.2em; }
+  .prose li + li { margin-top: 0.4em; }
+  .prose__updated { color: var(--muted) !important; font-size: 0.9rem; }
+  .prose__toc { margin: 1.5em 0 0; padding: 18px 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface, #131211); }
+  .prose__toc ol { margin: 0; padding-left: 1.2em; columns: 2; column-gap: 32px; }
+  .prose__toc li { break-inside: avoid; }
+  @media (max-width: 640px) { .prose__toc ol { columns: 1; } }
+</style>

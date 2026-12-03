@@ -92,7 +92,10 @@ export function PrayerForm({ onWhatsApp, openedAt }: { onWhatsApp?: () => void; 
           Las peticiones se eliminan automáticamente después de 3 meses.
         </Text>
       </Pressable>
-      <Link href="/privacidad" style={styles.privacy} accessibilityRole="link">Leer el aviso de privacidad</Link>
+      <View style={styles.legal}>
+        <Link href="/privacidad" style={styles.privacy} accessibilityRole="link">Aviso de privacidad</Link>
+        <Link href="/terminos" style={styles.privacy} accessibilityRole="link">Términos y condiciones</Link>
+      </View>
       {errors.consent ? <Text style={styles.error} accessibilityLiveRegion="polite">{errors.consent}</Text> : null}
 
       <Button label={sending ? 'Enviando…' : 'Enviar petición'} icon="heart" onPress={submit} loading={sending} />
@@ -136,7 +139,8 @@ const styles = StyleSheet.create({
   consent: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', minHeight: HIT },
   box: { width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: colors.lineGold, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   boxOn: { backgroundColor: colors.gold, borderColor: colors.gold },
-  privacy: { fontFamily: fonts.bold, color: colors.gold, textDecorationLine: 'underline', paddingVertical: 8, alignSelf: 'flex-start' },
+  legal: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20 },
+  privacy: { fontFamily: fonts.bold, color: colors.gold, textDecorationLine: 'underline', paddingVertical: 13, alignSelf: 'flex-start' },
   status: { padding: 14, borderRadius: radius.sm, gap: 10 },
   ok: { backgroundColor: 'rgba(143,209,158,0.12)', borderWidth: 1, borderColor: colors.success },
   bad: { backgroundColor: 'rgba(255,138,128,0.1)', borderWidth: 1, borderColor: colors.danger },

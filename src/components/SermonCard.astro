@@ -2,6 +2,9 @@
 /**
  * Prédica (RF-15/16):
  * - MP4 → <video> con preload="none" (carga progresiva solo al reproducir).
+ * - YouTube → portada (la miniatura del video si no hay otra) y reproductor de
+ *   youtube-nocookie.com al hacer clic (fachada).
+ * - MP3 → reproductor de audio (preload="none"); si no hay video se muestra la portada.
  * - Facebook → portada con botón; el reproductor embebido se carga al hacer clic
  *   (fachada), con enlace a la publicación original como alternativa.
  * - Sin archivo ni enlace → placeholder "Contenido pendiente".
@@ -11,12 +14,14 @@ import SmartImage from './SmartImage.astro';
 import type { Sermon } from '../lib/types';
 import { formatDate } from '../lib/utils';
 import { parseFacebookUrl, facebookEmbedSrc } from '../lib/facebook';
+import { parseYouTubeUrl, youtubeEmbedSrc, youtubeThumb, youtubeWatchUrl } from '../lib/youtube';
 
 interface Props { sermon?: Sermon; index?: number }
 const { sermon: s, index = 0 } = Astro.props;
 // El enlace se convierte al formato que acepta el reproductor (los de «Compartir» se resuelven en content.ts).
 const fbLink = s?.facebookUrl ? parseFacebookUrl(s.facebookUrl) : null;
 const fbEmbed = fbLink ? facebookEmbedSrc(fbLink) : null;
+const yt = parseYouTubeUrl(s?.youtubeUrl);
 ---
 <article class="card sermon" data-reveal style={`--delay: ${(index % 4) * 80}ms`}>
   {s?.videoUrl ? (
@@ -25,6 +30,13 @@ const fbEmbed = fbLink ? facebookEmbedSrc(fbLink) : null;
       <source src={s.cover ? s.videoUrl : `${s.videoUrl}#t=1`} type="video/mp4" />
       Tu navegador no soporta video HTML5. <a href={s.videoUrl}>Descargar la prédica</a>.
     </video>
+  ) : yt ? (
+    <div class="sermon__media sermon__facade" data-fb-facade data-src={youtubeEmbedSrc(yt)}>
+      <SmartImage src={s!.cover ?? youtubeThumb(yt)} alt={s!.title} ratio="16 / 9" />
+      <button type="button" class="sermon__play" aria-label={`Reproducir: ${s!.title}`}>
+        <Icon name="play" size={26} />
+      </button>
+    </div>
   ) : fbEmbed ? (
     <div class="sermon__media sermon__facade" data-fb-facade data-src={fbEmbed}>
       {s!.cover ? (
@@ -41,6 +53,11 @@ const fbEmbed = fbLink ? facebookEmbedSrc(fbLink) : null;
         <Icon name="play" size={26} />
       </button>
     </div>
+  ) : s?.audioUrl ? (
+    <div class="sermon__media">
+      <SmartImage src={s.cover} alt={s.title} label={s.title} ratio="16 / 9" />
+      <span class="sermon__badge">Audio</span>
+    </div>
   ) : (
     <div class="sermon__media">
       <SmartImage src={s?.cover} alt={s?.title ?? 'Prédica pendiente'} label={s?.title ?? 'Prédica próximamente'} ratio="16 / 9" />
@@ -54,6 +71,16 @@ const fbEmbed = fbLink ? facebookEmbedSrc(fbLink) : null;
         <h3>{s.title}</h3>
         {s.preacher && <p class="sermon__preacher">{s.preacher}</p>}
         {s.description && <p class="sermon__desc">{s.description}</p>}
+        {s.audioUrl && (
+          <audio class="sermon__audio" controls preload="none" src={s.audioUrl} aria-label={`Audio: ${s.title}`}>
+            <a href={s.audioUrl}>Descargar el audio</a>
+          </audio>
+        )}
+        {yt && (
+          <a href={youtubeWatchUrl(yt)} target="_blank" rel="noopener" class="sermon__link" data-track="youtube">
+            Ver en YouTube <Icon name="external" size={15} />
+          </a>
+        )}
         {s.facebookUrl && (
           <a href={s.facebookUrl} target="_blank" rel="noopener" class="sermon__link" data-track="facebook">
             {s.videoUrl ? 'Ver en Facebook' : '¿No se reproduce? Ver en Facebook'} <Icon name="external" size={15} />
@@ -125,6 +152,7 @@ const fbEmbed = fbLink ? facebookEmbedSrc(fbLink) : null;
   .sermon__body h3 { margin: 6px 0 6px; font-size: 1.2rem; }
   .sermon__preacher { color: var(--text); font-weight: 600; font-size: 0.92rem; margin: 0 0 6px; }
   .sermon__desc { color: var(--muted); font-size: 0.94rem; margin: 0; }
+  .sermon__audio { width: 100%; margin-top: 12px; color-scheme: dark; }
   .sermon__link { margin-top: auto; padding-top: 12px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.9rem; }
 </style>
 

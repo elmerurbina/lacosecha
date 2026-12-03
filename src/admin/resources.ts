@@ -5,7 +5,7 @@
 import { h, fmtDate, fmtTime, DAYS } from './dom';
 
 export type FieldType =
-  | 'text' | 'textarea' | 'number' | 'date' | 'time' | 'select' | 'checkbox' | 'list' | 'image' | 'video' | 'url' | 'geo' | 'gallery' | 'facebook';
+  | 'text' | 'textarea' | 'number' | 'date' | 'time' | 'select' | 'checkbox' | 'list' | 'image' | 'video' | 'url' | 'geo' | 'gallery' | 'facebook' | 'audio' | 'youtube';
 
 export interface Field {
   key: string;
@@ -235,7 +235,7 @@ export const RESOURCES: Resource[] = [
   },
   {
     path: 'predicas', table: 'sermons', title: 'Prédicas', singular: 'prédica', icon: 'play',
-    description: 'Videos MP4 o enlaces de Facebook. Sin archivo ni enlace se muestra como «contenido pendiente».',
+    description: 'Videos MP4, enlaces de YouTube o Facebook y audios MP3. Sin archivo ni enlace se muestra como «contenido pendiente».',
     autoCover: { video: 'video_url', cover: 'cover' },
     idType: 'uuid',
     order: [{ column: 'date', ascending: false }],
@@ -246,18 +246,22 @@ export const RESOURCES: Resource[] = [
       { key: 'cover', label: '', render: (r) => thumb(r.cover) },
       { key: 'title', label: 'Prédica' },
       { key: 'date', label: 'Fecha', render: (r) => fmtDate(r.date) },
-      { key: 'video_url', label: 'Medio', render: (r) => r.video_url ? 'MP4' : r.facebook_url ? 'Facebook' : h('span', { class: 'tag' }, 'Pendiente') },
+      { key: 'video_url', label: 'Medio', render: (r) => [r.video_url && 'MP4', r.youtube_url && 'YouTube', r.facebook_url && 'Facebook', r.audio_url && 'MP3'].filter(Boolean).join(' · ') || h('span', { class: 'tag' }, 'Pendiente') },
     ],
     fields: [
       { key: 'title', label: 'Título', type: 'text', required: true, max: 160, full: true },
       { key: 'date', label: 'Fecha de publicación', type: 'date', required: true },
       { key: 'preacher', label: 'Predicador', type: 'text', max: 80 },
       { key: 'description', label: 'Descripción', type: 'textarea', max: 1500, full: true },
+      { key: 'youtube_url', label: 'Enlace de YouTube', type: 'youtube', max: 500, full: true, placeholder: 'https://www.youtube.com/watch?v=…',
+        help: 'Sirven los enlaces de «Compartir», youtu.be, Shorts y transmisiones en vivo. El video debe ser Público o No listado y permitir insertarlo.' },
       { key: 'facebook_url', label: 'Enlace de Facebook', type: 'facebook', max: 500, full: true, placeholder: 'https://www.facebook.com/…/videos/…',
         help: 'Pega el enlace del video (también sirven los de «Compartir»); se convierte solo al formato del reproductor. El video debe ser Público en Facebook.' },
       { key: 'video_url', label: 'Archivo de video MP4 (máx. 50 MB)', type: 'video', folder: 'predicas', full: true },
+      { key: 'audio_url', label: 'Archivo de audio MP3 (máx. 50 MB)', type: 'audio', folder: 'predicas', full: true,
+        help: 'Se puede escuchar aunque también haya video. Una hora a 64 kbps ocupa unos 29 MB.' },
       { key: 'cover', label: 'Imagen de portada (opcional)', type: 'image', folder: 'predicas', full: true,
-        help: 'Con video MP4 se genera sola a partir del video. Facebook no permite obtener su portada: si no subes una, el sitio muestra una portada con el título de la prédica.' },
+        help: 'Con video MP4 se genera sola a partir del video; con YouTube se usa la miniatura del video. Facebook no permite obtener su portada: si no subes una, el sitio muestra una portada con el título de la prédica.' },
       published,
     ],
   },

@@ -89,8 +89,20 @@ export const getAnnouncements = () =>
 export const getGallery = () =>
   fromSupabase<GalleryItem>('gallery', 'select=id,title,description,image,featured&published=eq.true&category=in.(general,destacada)&order=created_at.desc', seed.gallery);
 
+type SermonRow = Sermon & { video_url?: string | null; facebook_url?: string | null; audio_url?: string | null; youtube_url?: string | null };
+
+/** Fila de `sermons` → Sermon. Con select=* funciona antes y después de 006 (audio_url y youtube_url son columnas nuevas). */
+export const toSermon = (r: SermonRow): Sermon => ({
+  id: r.id, title: r.title, description: r.description ?? undefined, preacher: r.preacher ?? undefined, date: r.date, cover: r.cover ?? null,
+  videoUrl: r.videoUrl ?? r.video_url ?? null,
+  facebookUrl: r.facebookUrl ?? r.facebook_url ?? null,
+  audioUrl: r.audioUrl ?? r.audio_url ?? null,
+  youtubeUrl: r.youtubeUrl ?? r.youtube_url ?? null,
+});
+
 export const getSermons = () =>
-  fromSupabase<Sermon>('sermons', 'select=id,title,description,preacher,date,videoUrl:video_url,facebookUrl:facebook_url,cover&published=eq.true&order=date.desc', seed.sermons)
+  fromSupabase<SermonRow>('sermons', 'select=*&published=eq.true&order=date.desc', seed.sermons)
+    .then((rows) => rows.map(toSermon))
     .then((rows) => Promise.all(rows.map(async (s) => (s.facebookUrl ? { ...s, facebookUrl: await playableFacebookUrl(s.facebookUrl) } : s))));
 
 /**

@@ -77,6 +77,18 @@ export async function sermonVideoLinks(fetcher: typeof fetch = fetch): Promise<R
   }
 }
 
+type SermonRow = Sermon & { video_url?: string | null; facebook_url?: string | null; audio_url?: string | null; youtube_url?: string | null };
+
+/** Fila de `sermons` → Sermon. Con select=* funciona antes y después de la migración 006 (audio y YouTube). */
+export const toSermon = (r: SermonRow): Sermon => ({
+  id: r.id, title: r.title, description: r.description ?? undefined, preacher: r.preacher ?? undefined, date: r.date,
+  cover: resolveUrl(r.cover),
+  videoUrl: resolveUrl(r.videoUrl ?? r.video_url),
+  facebookUrl: r.facebookUrl ?? r.facebook_url ?? null,
+  audioUrl: resolveUrl(r.audioUrl ?? r.audio_url),
+  youtubeUrl: r.youtubeUrl ?? r.youtube_url ?? null,
+});
+
 export const loaders = {
   async site(): Promise<SiteInfo> {
     const info = mergeSiteInfo(await getSettings());
@@ -123,13 +135,10 @@ export const loaders = {
     return rows.map((r) => imageFields(r, ['image']));
   },
   async sermons(): Promise<Sermon[]> {
-    const rows = await request<Sermon>('sermons', 'select=id,title,description,preacher,date,videoUrl:video_url,facebookUrl:facebook_url,cover&published=eq.true&order=date.desc');
+    const rows = (await request<SermonRow>('sermons', 'select=*&published=eq.true&order=date.desc')).map(toSermon);
     // Los enlaces «Compartir» de Facebook los resuelve el sitio web (igual que en /predicas).
     const resolved = rows.some((r) => r.facebookUrl) ? await sermonVideoLinks() : {};
-    return rows.map((r) => ({
-      ...imageFields(r, ['cover', 'videoUrl']),
-      facebookUrl: (r.facebookUrl && resolved[r.id]) || r.facebookUrl,
-    }));
+    return rows.map((r) => ({ ...r, facebookUrl: (r.facebookUrl && resolved[r.id]) || r.facebookUrl }));
   },
 };
 

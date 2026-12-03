@@ -10,8 +10,10 @@ jest.mock('expo-constants', () => {
 
 jest.mock('expo-video', () => {
   const { View } = jest.requireActual('react-native');
+  const player = { play: jest.fn(), pause: jest.fn() };
   return {
-    useVideoPlayer: () => ({ play: jest.fn(), pause: jest.fn() }),
+    __player: player,
+    useVideoPlayer: () => player,
     VideoView: (props: object) => {
       const React = jest.requireActual('react');
       return React.createElement(View, { ...props, testID: 'video-view' });
@@ -22,7 +24,13 @@ jest.mock('expo-video', () => {
 jest.mock('react-native-webview', () => {
   const { View } = jest.requireActual('react-native');
   const React = jest.requireActual('react');
-  return { WebView: (props: { source?: { uri?: string; html?: string } }) => React.createElement(View, { testID: 'webview', accessibilityHint: props.source?.uri ?? props.source?.html }) };
+  const injectJavaScript = jest.fn();
+  const WebView = React.forwardRef((props: { source?: { uri?: string; html?: string }; testID?: string }, ref: unknown) => {
+    React.useImperativeHandle(ref, () => ({ injectJavaScript }));
+    return React.createElement(View, { testID: 'webview', accessibilityHint: props.source?.uri ?? props.source?.html });
+  });
+  WebView.displayName = 'WebView';
+  return { WebView, __injectJavaScript: injectJavaScript };
 });
 
 jest.mock('expo-crypto', () => ({ randomUUID: () => '00000000-0000-4000-8000-000000000000' }));
@@ -34,3 +42,14 @@ beforeEach(() => {
 
 // Márgenes seguros simulados (en la app los da SafeAreaProvider).
 jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
+
+// Reproductor de audio simulado: guarda las llamadas para verificarlas.
+jest.mock('expo-audio', () => {
+  const player = { play: jest.fn(), pause: jest.fn(), seekTo: jest.fn(() => Promise.resolve()) };
+  return {
+    __player: player,
+    useAudioPlayer: () => player,
+    useAudioPlayerStatus: () => ({ playing: false, currentTime: 75, duration: 3725, isLoaded: true, isBuffering: false, didJustFinish: false }),
+    setAudioModeAsync: jest.fn(() => Promise.resolve()),
+  };
+});
