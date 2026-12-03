@@ -27,7 +27,9 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "permissions": [],
+      "permissions": [
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ],
       "blockedPermissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
@@ -103,7 +105,16 @@
     "extra": {
       "supabaseUrl": "https://qnagutrdkuhrdqryssbk.supabase.co",
       "supabaseAnonKey": "sb_publishable_hoLa6a-8UGsPkUsCbtayqw_Py_IlX3q",
-      "siteUrl": "https://comunidadlacosecha.com"
-    }
+      "siteUrl": "https://comunidadlacosecha.com",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "0bfa3309-c463-4c31-a1db-61b470924b35"
+      }
+    },
+    "owner": "codetreecompany"
   }
 }

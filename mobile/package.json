@@ -48,9 +48,9 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "doctor": "expo-doctor",
-    "build:android": "eas build --platform android --profile production",
-    "build:preview": "eas build --platform android --profile preview",
-    "submit:android": "eas submit --platform android --profile production"
+    "build:android": "npx eas-cli@latest build --platform android --profile production",
+    "build:preview": "npx eas-cli@latest build --platform android --profile preview",
+    "submit:android": "npx eas-cli@latest submit --platform android --profile production"
   },
   "private": true,
   "jest": {

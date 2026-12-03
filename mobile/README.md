@@ -195,7 +195,7 @@ todo lo que va en el APK/AAB es público. Los permisos reales los imponen las po
 1. **Cuenta de desarrollador** en Google Play Console (cuota única). Si es cuenta personal nueva,
    Google exige una **prueba cerrada con al menos 12 testers durante 14 días** antes de producción;
    una cuenta de organización (la iglesia) no tiene ese requisito.
-2. **EAS**: `npm i -g eas-cli`, `eas login`, y en `mobile/`: `eas init` (agrega `extra.eas.projectId` a `app.json`).
+2. **EAS**: `npx eas-cli@latest login` y en `mobile/`: `npx eas-cli@latest init --id <id del proyecto en expo.dev>` (agrega `extra.eas.projectId` a `app.json`). Los scripts `build:*` y `submit:*` ya usan `npx eas-cli@latest`, no hace falta instalarlo.
 3. **Primer build**: `npm run build:android`. EAS pedirá crear la clave de firma: aceptar (queda guardada en EAS).
 4. En Play Console: **Crear app** → nombre «La Cosecha», idioma Español (Latinoamérica), App, Gratis.
 5. Subir el primer `.aab` **a mano** (Pruebas → Prueba interna → Crear versión) y activar **Play App Signing**.

@@ -250,7 +250,7 @@ El audio de las prédicas se **reproduce**, no se graba: la app no tiene permiso
 - [ ] Ejecutar en el SQL Editor de Supabase `supabase/006_sermon_audio_youtube.sql` (agrega audio MP3 y YouTube a las prédicas y permite subir MP3).
 - [ ] Publicar en el sitio la versión actualizada de `/privacidad` y la nueva página `/terminos`.
 - [ ] Publicar el sitio con el nuevo endpoint `/api/sermon-videos.json` (permite reproducir dentro de la app los videos de Facebook guardados como enlace «Compartir»).
-- [ ] Crear el proyecto en EAS (`eas init`) y compilar el AAB (`npm run build:android`).
+- [ ] Crear el proyecto en EAS (`npx eas-cli@latest init --id <id>`) y compilar el AAB (`npm run build:android`).
 - [ ] Crear la app en Play Console, subir el AAB a **Prueba interna** y activar **Play App Signing**.
 - [ ] Completar Ficha, Contenido de la app (secciones 4–6) y precio (Gratis) / países (Nicaragua u otros).
 - [ ] Cuenta personal nueva: prueba cerrada con ≥ 12 testers durante ≥ 14 días antes de pedir producción.
