@@ -12,9 +12,9 @@ const handle = (url: string, fallback: string) => {
 
 const l = links(siteInfo);
 const items = [
-  { icon: 'whatsapp', label: 'WhatsApp', value: siteInfo.phone, href: l.whatsapp, external: true, track: 'whatsapp', cta: 'Abrir chat' },
-  { icon: 'phone', label: 'Teléfono', value: siteInfo.phone, href: l.phone, track: 'phone', cta: 'Llamar' },
-  { icon: 'mail', label: 'Correo', value: siteInfo.email, href: l.email, track: 'email', cta: 'Escribir' },
+  { icon: 'whatsapp', label: 'WhatsApp', value: siteInfo.phone, owner: siteInfo.phoneContact, href: l.whatsapp, external: true, track: 'whatsapp', cta: 'Abrir chat' },
+  { icon: 'phone', label: 'Teléfono', value: siteInfo.phone, owner: siteInfo.phoneContact, href: l.phone, track: 'phone', cta: 'Llamar' },
+  { icon: 'mail', label: 'Correo', value: siteInfo.email, owner: siteInfo.emailContact, href: l.email, track: 'email', cta: 'Escribir' },
   { icon: 'pin', label: 'Ubicación', value: siteInfo.address, href: l.directions, external: true, track: 'maps', cta: 'Cómo llegar' },
   { icon: 'facebook', label: 'Facebook', value: siteInfo.name, href: siteInfo.social.facebook, external: true, track: 'facebook', cta: 'Visitar' },
   { icon: 'instagram', label: 'Instagram', value: handle(siteInfo.social.instagram, 'Instagram'), href: siteInfo.social.instagram, external: true, track: 'instagram', cta: 'Seguir' },
@@ -34,6 +34,7 @@ const items = [
         <span class="contact-links__text">
           <span class="contact-links__label">{it.label}</span>
           <span class="contact-links__value">{it.value}</span>
+          {'owner' in it && it.owner && <span class="contact-links__owner">{it.owner}</span>}
         </span>
         <span class="contact-links__cta">{it.cta} <Icon name="arrow" size={16} /></span>
       </a>
@@ -58,6 +59,7 @@ const items = [
   .contact-links__text { min-width: 0; display: flex; flex-direction: column; }
   .contact-links__label { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
   .contact-links__value { color: var(--white); font-weight: 600; overflow-wrap: anywhere; line-height: 1.4; }
+  .contact-links__owner { color: var(--muted); font-size: 0.88rem; line-height: 1.3; }
   .contact-links__cta {
     display: inline-flex; align-items: center; gap: 6px; color: var(--gold-light);
     font-size: 0.85rem; font-weight: 700; white-space: nowrap;

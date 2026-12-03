@@ -52,7 +52,12 @@ async function getSettings(): Promise<Settings> {
 export async function getSiteInfo(): Promise<SiteInfo> {
   const s = await getSettings();
   const clean = Object.fromEntries(Object.entries(s).filter(([, v]) => v !== null && v !== '')) as Settings;
-  const info: SiteInfo = { ...seed.siteInfo, ...clean, social: { ...seed.siteInfo.social, ...(clean.social ?? {}) } };
+  const info: SiteInfo = {
+    ...seed.siteInfo, ...clean, social: { ...seed.siteInfo.social, ...(clean.social ?? {}) },
+    // El nombre de respaldo solo acompaña al número/correo de respaldo (nunca a uno distinto del panel).
+    phoneContact: clean.phone ? clean.phoneContact : seed.siteInfo.phoneContact,
+    emailContact: clean.email ? clean.emailContact : seed.siteInfo.emailContact,
+  };
   // Imagen principal: la de ajustes o, si no hay, la foto más reciente marcada como "hero".
   if (!clean.heroImage && supabaseEnabled) {
     const hero = await fromSupabase<{ image: string }>('gallery', 'select=image&category=eq.hero&published=eq.true&order=created_at.desc&limit=1', []);

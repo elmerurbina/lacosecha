@@ -40,10 +40,10 @@ describe('hasCoords', () => {
 describe('links', () => {
   const l = links(siteInfo);
   it('arma WhatsApp con el saludo', () => {
-    expect(l.whatsapp).toMatch(/^https:\/\/wa\.me\/50584040236\?text=/);
+    expect(l.whatsapp).toMatch(/^https:\/\/wa\.me\/50557893565\?text=/);
     expect(decodeURIComponent(l.whatsapp)).toContain('Comunidad Evangélica La Cosecha');
   });
-  it('quita espacios del teléfono', () => expect(l.phone).toBe('tel:+50584040236'));
+  it('quita espacios del teléfono', () => expect(l.phone).toBe('tel:+50557893565'));
   it('usa coordenadas exactas para cómo llegar', () => expect(l.directions).toContain('destination=12.11'));
   it('usa la dirección cuando no hay coordenadas', () => {
     const noLoc = links({ ...siteInfo, location: null });

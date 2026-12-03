@@ -26,9 +26,11 @@ const SETTINGS_FIELDS: { title: string; fields: Field[] }[] = [
   {
     title: 'Contacto y ubicación',
     fields: [
-      { key: 'phone', label: 'Teléfono (como se muestra)', type: 'text', required: true, max: 30, placeholder: '+505 8404 0236' },
-      { key: 'whatsapp', label: 'WhatsApp (solo dígitos, con código de país)', type: 'text', required: true, max: 20, pattern: '^\\d{8,15}$', placeholder: '50584040236' },
+      { key: 'phone', label: 'Teléfono (como se muestra)', type: 'text', required: true, max: 30, placeholder: '+505 5789 3565' },
+      { key: 'phoneContact', label: 'Persona que atiende el teléfono y WhatsApp (opcional)', type: 'text', max: 80, placeholder: 'Mackferson Sequeira' },
+      { key: 'whatsapp', label: 'WhatsApp (solo dígitos, con código de país)', type: 'text', required: true, max: 20, pattern: '^\\d{8,15}$', placeholder: '50557893565' },
       { key: 'email', label: 'Correo institucional', type: 'text', required: true, max: 120, pattern: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$' },
+      { key: 'emailContact', label: 'Persona que responde el correo (opcional)', type: 'text', max: 80, placeholder: 'Fátima González' },
       { key: 'city', label: 'Ciudad', type: 'text', max: 80 },
       { key: 'address', label: 'Dirección de referencia', type: 'textarea', required: true, max: 300, full: true },
       { key: 'location', label: 'Punto exacto del templo en el mapa', type: 'geo', full: true,

@@ -12,7 +12,7 @@ describe('validatePrayer', () => {
   it('limita a 1500 caracteres', () => expect(validatePrayer({ ...valid, request: 'a'.repeat(1501) }).request).toMatch(/1500/));
   it('el contacto es opcional pero, si se escribe, debe ser correo o teléfono', () => {
     expect(validatePrayer({ ...valid, contact: '' })).toEqual({});
-    expect(validatePrayer({ ...valid, contact: '+505 8404 0236' })).toEqual({});
+    expect(validatePrayer({ ...valid, contact: '+505 5789 3565' })).toEqual({});
     expect(validatePrayer({ ...valid, contact: 'hola' }).contact).toBeDefined();
   });
   it('exige el consentimiento', () => expect(validatePrayer({ ...valid, consent: false }).consent).toBeDefined());

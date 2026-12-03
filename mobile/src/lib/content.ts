@@ -46,7 +46,12 @@ function getSettings(): Promise<Settings> {
 /** Une los ajustes del panel con los datos de respaldo (los vacíos no sobrescriben). */
 export function mergeSiteInfo(s: Settings): SiteInfo {
   const clean = Object.fromEntries(Object.entries(s).filter(([, v]) => v !== null && v !== '')) as Settings;
-  return { ...seed.siteInfo, ...clean, social: { ...seed.siteInfo.social, ...(clean.social ?? {}) } };
+  return {
+    ...seed.siteInfo, ...clean, social: { ...seed.siteInfo.social, ...(clean.social ?? {}) },
+    // El nombre de respaldo solo acompaña al número/correo de respaldo (nunca a uno distinto del panel).
+    phoneContact: clean.phone ? clean.phoneContact : seed.siteInfo.phoneContact,
+    emailContact: clean.email ? clean.emailContact : seed.siteInfo.emailContact,
+  };
 }
 
 const imageFields = <T extends object>(row: T, keys: (keyof T)[]): T => {

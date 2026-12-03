@@ -33,6 +33,18 @@ describe('content', () => {
     expect(info.social.instagram).toBe(fallbacks.site.social.instagram);
   });
 
+  it('el contacto de respaldo lleva el nombre de quien atiende', () => {
+    expect(fallbacks.site).toMatchObject({ phone: '+505 5789 3565', phoneContact: 'Mackferson Sequeira', whatsapp: '50557893565', email: 'amor.fe.y.familia@gmail.com', emailContact: 'Fátima González' });
+  });
+
+  it('un número o correo distinto del panel no hereda el nombre de respaldo', () => {
+    const info = mergeSiteInfo({ phone: '+505 1111 2222', email: 'otro@correo.com' });
+    expect(info.phoneContact).toBeUndefined();
+    expect(info.emailContact).toBeUndefined();
+    expect(mergeSiteInfo({ phone: '+505 1111 2222', phoneContact: 'Ana' }).phoneContact).toBe('Ana');
+    expect(mergeSiteInfo({}).phoneContact).toBe('Mackferson Sequeira');
+  });
+
   it('recorta la hora y resuelve imágenes relativas', async () => {
     globalThis.fetch = jest.fn(() => ok([{ id: 'e', title: 'T', date: '2026-01-01', time: '18:30:00', image: '/images/a.jpg' }])) as unknown as typeof fetch;
     const [e] = await loaders.events();

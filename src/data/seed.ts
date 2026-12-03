@@ -27,9 +27,11 @@ export const siteInfo: SiteInfo = {
   city: 'Juigalpa, Chontales, Nicaragua',
   address:
     'Gasolinera UNO, 3 cuadras al Este, donde fue el restaurante La Cazuelita, Juigalpa, Chontales',
-  phone: '+505 8404 0236',
-  whatsapp: '50584040236',
-  email: 'comunidadevangelicalacosecha@gmail.com',
+  phone: '+505 5789 3565',
+  phoneContact: 'Mackferson Sequeira',
+  whatsapp: '50557893565',
+  email: 'amor.fe.y.familia@gmail.com',
+  emailContact: 'Fátima González',
   motto: 'Jehová peleará por nosotros, y nosotros estaremos tranquilos',
   mottoRef: 'Éxodo 14:14',
   description:

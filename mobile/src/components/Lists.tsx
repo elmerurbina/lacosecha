@@ -89,14 +89,14 @@ export function EventCard({ e }: { e: ChurchEvent }) {
   );
 }
 
-type ContactItem = { icon: IoniconName; label: string; value: string; href: string; track: string; cta: string };
+type ContactItem = { icon: IoniconName; label: string; value: string; owner?: string; href: string; track: string; cta: string };
 
 export function contactItems(site: SiteInfo): ContactItem[] {
   const l = links(site);
   return [
-    { icon: 'logo-whatsapp', label: 'WhatsApp', value: site.phone, href: l.whatsapp, track: 'whatsapp', cta: 'Abrir chat' },
-    { icon: 'call', label: 'Teléfono', value: site.phone, href: l.phone, track: 'phone', cta: 'Llamar' },
-    { icon: 'mail', label: 'Correo', value: site.email, href: l.email, track: 'email', cta: 'Escribir' },
+    { icon: 'logo-whatsapp', label: 'WhatsApp', value: site.phone, owner: site.phoneContact, href: l.whatsapp, track: 'whatsapp', cta: 'Abrir chat' },
+    { icon: 'call', label: 'Teléfono', value: site.phone, owner: site.phoneContact, href: l.phone, track: 'phone', cta: 'Llamar' },
+    { icon: 'mail', label: 'Correo', value: site.email, owner: site.emailContact, href: l.email, track: 'email', cta: 'Escribir' },
     { icon: 'location', label: 'Ubicación', value: site.address, href: l.directions, track: 'maps', cta: 'Cómo llegar' },
     { icon: 'logo-facebook', label: 'Facebook', value: site.name, href: site.social.facebook, track: 'facebook', cta: 'Visitar' },
     { icon: 'logo-instagram', label: 'Instagram', value: socialHandle(site.social.instagram, 'Instagram'), href: site.social.instagram, track: 'instagram', cta: 'Seguir' },
@@ -114,12 +114,13 @@ export function ContactLinks({ site, path = '/app/contacto' }: { site: SiteInfo;
           style={({ pressed }) => [styles.contact, pressed && { borderColor: colors.gold }]}
           android_ripple={{ color: colors.goldSoft }}
           accessibilityRole="link"
-          accessibilityLabel={`${it.label}: ${it.value}. ${it.cta}`}
+          accessibilityLabel={`${it.label}: ${it.value}${it.owner ? `, ${it.owner}` : ''}. ${it.cta}`}
         >
           <View style={styles.cIcon}><Icon name={it.icon} size={22} /></View>
           <View style={{ flex: 1 }}>
             <Text style={styles.cLabel}>{it.label}</Text>
             <Text style={styles.cValue} numberOfLines={2}>{it.value}</Text>
+            {it.owner ? <Text style={styles.cOwner}>{it.owner}</Text> : null}
           </View>
           <Text style={styles.cCta}>{it.cta}</Text>
         </Pressable>
@@ -146,5 +147,6 @@ const styles = StyleSheet.create({
   cIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.goldSoft, alignItems: 'center', justifyContent: 'center' },
   cLabel: { fontFamily: fonts.bold, color: colors.muted, fontSize: 12, textTransform: 'uppercase', letterSpacing: 1 },
   cValue: { fontFamily: fonts.medium, color: colors.white, fontSize: 15 },
+  cOwner: { fontFamily: fonts.body, color: colors.muted, fontSize: 13 },
   cCta: { fontFamily: fonts.bold, color: colors.gold, fontSize: 13 },
 });

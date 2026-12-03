@@ -5,9 +5,13 @@ export interface SiteInfo {
   city: string;
   address: string;
   phone: string;
+  /** Persona que atiende el teléfono y el WhatsApp (se muestra junto al número). */
+  phoneContact?: string;
   /** Número en formato internacional sin "+" ni espacios, para wa.me */
   whatsapp: string;
   email: string;
+  /** Persona que responde el correo (se muestra junto a la dirección). */
+  emailContact?: string;
   motto: string;
   mottoRef: string;
   description: string;

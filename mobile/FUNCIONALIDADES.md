@@ -81,7 +81,7 @@ Cada célula con foto, anfitrión, día y hora de reunión, descripción, **mapa
 **Ver ubicación** / **Cómo llegar**. Botón **«Quiero unirme»** por WhatsApp.
 
 ### Contacto
-WhatsApp, teléfono (llamar), correo, ubicación (cómo llegar), Facebook, Instagram y TikTok:
+WhatsApp y teléfono (+505 5789 3565, Mackferson Sequeira), correo (amor.fe.y.familia@gmail.com, Fátima González), ubicación (cómo llegar), Facebook, Instagram y TikTok:
 cada uno abre directamente la aplicación correspondiente.
 
 ### Petición de oración
@@ -175,9 +175,9 @@ por capturas de un teléfono real. No agregar textos engañosos ni marcos con lo
 **Categoría**: Estilo de vida · **Etiquetas**: Religión, Comunidad.
 
 **Datos de contacto**
-- Correo: `comunidadevangelicalacosecha@gmail.com` (obligatorio, será público)
+- Correo: `amor.fe.y.familia@gmail.com` (obligatorio, será público; lo atiende Fátima González)
 - Sitio web: `https://comunidadlacosecha.com`
-- Teléfono: `+505 8404 0236` (opcional)
+- Teléfono: `+505 5789 3565` (opcional; lo atiende Mackferson Sequeira)
 
 **Política de privacidad (URL)**: `https://comunidadlacosecha.com/privacidad`
 *(publicar en Vercel la versión actualizada del sitio —aviso de privacidad ampliado y la nueva página `/terminos`— antes de enviar a revisión).*
@@ -217,7 +217,7 @@ por capturas de un teléfono real. No agregar textos engañosos ni marcos con lo
 **¿La app recopila o comparte alguno de los tipos de datos de usuario requeridos?** Sí.
 **¿Todos los datos se encriptan en tránsito?** Sí (HTTPS).
 **¿Ofrecen una forma de solicitar la eliminación de datos?** Sí — por correo a
-`comunidadevangelicalacosecha@gmail.com` (también desde Ajustes → «Solicitar eliminación de mis datos»).
+`amor.fe.y.familia@gmail.com` (también desde Ajustes → «Solicitar eliminación de mis datos»).
 Las peticiones se eliminan solas a los 3 meses.
 **¿Se comparten datos con terceros?** **No** (Supabase actúa como proveedor de servicio/hosting, lo que Google no
 considera «compartir»).
@@ -246,6 +246,7 @@ El audio de las prédicas se **reproduce**, no se graba: la app no tiene permiso
 
 ## 7. Requisitos previos a la publicación
 
+- [ ] Ejecutar en el SQL Editor de Supabase `supabase/007_contact_update.sql` (nuevo teléfono/WhatsApp y correo), o cambiarlos en el panel → Contenido del sitio.
 - [ ] Ejecutar en el SQL Editor de Supabase `supabase/006_sermon_audio_youtube.sql` (agrega audio MP3 y YouTube a las prédicas y permite subir MP3).
 - [ ] Publicar en el sitio la versión actualizada de `/privacidad` y la nueva página `/terminos`.
 - [ ] Publicar el sitio con el nuevo endpoint `/api/sermon-videos.json` (permite reproducir dentro de la app los videos de Facebook guardados como enlace «Compartir»).

@@ -111,7 +111,7 @@ describe('enlaces externos', () => {
       expect(Linking.openURL).not.toHaveBeenCalled();
     },
   );
-  it.each(['https://comunidadlacosecha.com', 'tel:+50584040236', 'mailto:a@b.com', 'https://wa.me/50584040236'])('permite %s', async (url) => {
+  it.each(['https://comunidadlacosecha.com', 'tel:+50557893565', 'mailto:a@b.com', 'https://wa.me/50557893565'])('permite %s', async (url) => {
     await openLink(url);
     expect(Linking.openURL).toHaveBeenCalledWith(url);
   });

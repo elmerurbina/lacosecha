@@ -89,6 +89,8 @@ describe('PrayerForm', () => {
 describe('Listas y tarjetas', () => {
   it('ContactLinks abre WhatsApp', async () => {
     await render(<ContactLinks site={siteInfo} />);
+    expect(screen.getByLabelText('Correo: amor.fe.y.familia@gmail.com, Fátima González. Escribir')).toBeTruthy();
+    expect(screen.getByLabelText('Teléfono: +505 5789 3565, Mackferson Sequeira. Llamar')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText(/^WhatsApp:/));
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/wa\.me\//)));
   });
