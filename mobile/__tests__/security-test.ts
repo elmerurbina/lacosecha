@@ -68,14 +68,15 @@ describe('tráfico cifrado', () => {
 
 describe('permisos y manifiesto (Google Play)', () => {
   const blocked: string[] = app.android.blockedPermissions;
-  it('no declara permisos propios', () => {
-    expect(app.android.permissions).toEqual([]);
+  it('solo declara permisos normales (sin aviso al usuario)', () => {
+    // MODIFY_AUDIO_SETTINGS: lo usa el reproductor de prédicas en audio; es un permiso «normal».
+    expect(app.android.permissions).toEqual(['android.permission.MODIFY_AUDIO_SETTINGS']);
   });
   it.each([
     'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'ACCESS_BACKGROUND_LOCATION', 'CAMERA', 'RECORD_AUDIO',
     'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'READ_MEDIA_AUDIO',
     'SYSTEM_ALERT_WINDOW', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK', 'FOREGROUND_SERVICE_MICROPHONE',
-    'POST_NOTIFICATIONS', 'READ_PHONE_STATE',
+    'READ_PHONE_STATE', 'RECEIVE_BOOT_COMPLETED',
   ])('bloquea %s', (perm) => {
     expect(blocked).toContain(`android.permission.${perm}`);
   });
@@ -87,6 +88,21 @@ describe('permisos y manifiesto (Google Play)', () => {
     expect(audio).toMatchObject({ microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false, enableBackgroundRecording: false });
     const video = app.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-video')[1];
     expect(video.supportsBackgroundPlayback).toBe(false);
+  });
+  it('las notificaciones están permitidas (salmo del día) con su ícono y canal', () => {
+    expect(blocked).not.toContain('android.permission.POST_NOTIFICATIONS');
+    const notif = app.plugins.find((p: unknown) => Array.isArray(p) && p[0] === 'expo-notifications')[1];
+    expect(notif).toMatchObject({ defaultChannel: 'salmo-del-dia', icon: './assets/notification-icon.png' });
+    // Ícono de notificación: PNG de 96×96 (blanco sobre transparente, regla de Android).
+    const png = fs.readFileSync(path.join(ROOT, notif.icon));
+    expect(png.readUInt32BE(16)).toBe(96);
+    expect(png.readUInt32BE(20)).toBe(96);
+    expect(png[25]).toBe(6); // color type RGBA
+  });
+  it('la clave privada de Firebase (FCM V1) no se sube al repositorio', () => {
+    const ignore = read(path.join(ROOT, '.gitignore'));
+    expect(ignore).toContain('*firebase-adminsdk*.json');
+    expect(fs.readdirSync(ROOT).filter((f) => /firebase-adminsdk|service-account/i.test(f) && !/^google-play-service-account\.json$/.test(f))).toEqual([]);
   });
   it('no permite copias de seguridad de los datos de la app', () => {
     expect(app.android.allowBackup).toBe(false);
@@ -154,6 +170,7 @@ describe('aviso de privacidad y términos', () => {
   it.each([
     'Peticiones de oración', 'Estadísticas anónimas', 'identificadores aleatorios', 'tres (3) meses', 'dos (2) años',
     'YouTube', 'Facebook', 'Google Maps', 'Supabase', 'Ley N.º 787', 'menores de 13 años', 'desactivar las estadísticas',
+    'Notificaciones del salmo del día', 'Firebase Cloud Messaging', 'Expo', 'seis (6) meses',
   ])('el aviso menciona «%s»', (text) => {
     expect(privacy).toContain(text);
   });

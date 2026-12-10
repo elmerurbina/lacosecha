@@ -13,6 +13,7 @@ import Oracion from '../../src/app/oracion';
 import Privacidad from '../../src/app/privacidad';
 import Terminos from '../../src/app/terminos';
 import Ajustes from '../../src/app/ajustes';
+import Salmo from '../../src/app/salmo';
 
 export const routes = {
   '(tabs)/_layout': TabsLayout,
@@ -29,4 +30,5 @@ export const routes = {
   privacidad: Privacidad,
   terminos: Terminos,
   ajustes: Ajustes,
+  salmo: Salmo,
 };

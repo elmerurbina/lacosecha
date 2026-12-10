@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon, type IoniconName } from '../../components/Icon';
 import { AnnouncementList, EventCard, Gallery } from '../../components/Lists';
 import { MinistryCard } from '../../components/MinistryCard';
+import { PushOptIn } from '../../components/PushOptIn';
 import { Screen } from '../../components/Screen';
 import { SmartImage } from '../../components/SmartImage';
 import { Body, Button, Empty, Eyebrow, SectionHeading, Title } from '../../components/ui';
@@ -14,6 +15,7 @@ import { refreshAll, useContent } from '../../hooks/useContent';
 import { upcomingEvents } from '../../lib/calendar';
 import { resolveUrl } from '../../lib/config';
 import { openLink } from '../../lib/links';
+import { visiblePsalms } from '../../lib/psalms';
 import { colors, fonts, radius } from '../../lib/theme';
 import { links } from '../../lib/utils';
 
@@ -34,6 +36,8 @@ export default function Home() {
   const { data: ministries } = useContent('ministries');
   const { data: announcements } = useContent('announcements');
   const { data: gallery } = useContent('gallery');
+  const { data: psalms } = useContent('psalms');
+  const psalm = visiblePsalms(psalms)[0];
   const s = site.data;
   const l = links(s);
   const upcoming = upcomingEvents(events, 3);
@@ -43,7 +47,7 @@ export default function Home() {
       topInset={false}
       padded={false}
       offline={site.offline}
-      onRefresh={() => refreshAll(['site', 'prayerNote', 'schedules', 'events', 'ministries', 'announcements', 'gallery'])}
+      onRefresh={() => refreshAll(['site', 'prayerNote', 'schedules', 'events', 'ministries', 'announcements', 'gallery', 'psalms'])}
       testID="home"
     >
       {/* Portada */}
@@ -80,6 +84,30 @@ export default function Home() {
               <Text style={styles.quickText}>{q.text}</Text>
             </Pressable>
           ))}
+        </View>
+
+        {/* Salmo del día */}
+        <View style={{ gap: 12 }}>
+        {psalm ? (
+          <Pressable
+            onPress={() => router.push({ pathname: '/salmo', params: { id: psalm.id } })}
+            style={({ pressed }) => [styles.psalm, pressed && { borderColor: colors.gold }]}
+            android_ripple={{ color: colors.goldSoft }}
+            accessibilityRole="button"
+            accessibilityLabel={`Salmo del día: ${psalm.reference}`}
+            accessibilityHint="Abre el salmo completo con su reflexión"
+            testID="home-psalm"
+          >
+            <Eyebrow>Salmo del día</Eyebrow>
+            <Title size={22}>{psalm.reference}</Title>
+            <Text style={styles.psalmText} numberOfLines={3}>{psalm.text}</Text>
+            <View style={styles.psalmMore}>
+              <Text style={styles.psalmMoreText}>Leer el salmo y la reflexión</Text>
+              <Icon name="arrow-forward" size={16} />
+            </View>
+          </Pressable>
+        ) : null}
+        <PushOptIn />
         </View>
 
         {/* Bienvenida */}
@@ -153,6 +181,10 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
+  psalm: { padding: 18, gap: 6, borderRadius: radius.md, borderWidth: 1, borderColor: colors.lineGold, backgroundColor: colors.surface2 },
+  psalmText: { fontFamily: fonts.displayItalic, color: colors.goldLight, fontSize: 16.5, lineHeight: 25 },
+  psalmMore: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, minHeight: 32 },
+  psalmMoreText: { fontFamily: fonts.bold, color: colors.gold, fontSize: 14 },
   hero: { minHeight: 520, justifyContent: 'flex-end', backgroundColor: colors.black },
   heroInner: { alignItems: 'center', paddingHorizontal: 20, paddingTop: 72, paddingBottom: 36, gap: 8 },
   logo: { width: 150, height: 150 },

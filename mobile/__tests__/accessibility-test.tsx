@@ -24,12 +24,16 @@ const isTouchable = (n: Node) =>
 const nameOf = (n: Node) => n.props.accessibilityLabel ?? n.props['aria-label'] ?? textOf(n).trim();
 const roleOf = (n: Node) => n.props.accessibilityRole ?? n.props.role;
 
-const URLS = ['/', '/horarios', '/eventos', '/predicas', '/mas', '/quienes-somos', '/ministerios', '/celulas', '/contacto', '/oracion', '/privacidad', '/terminos', '/ajustes'];
+const URLS = ['/', '/horarios', '/eventos', '/predicas', '/mas', '/quienes-somos', '/ministerios', '/celulas', '/contacto', '/oracion', '/privacidad', '/terminos', '/ajustes', '/salmo'];
 
 beforeEach(async () => {
   __resetContentCache();
   await AsyncStorage.clear();
   // Prédicas con todos los tipos de medio, desde la copia guardada (sin red).
+  await AsyncStorage.setItem('lc-cache:v1:psalms', JSON.stringify({ at: 1, value: [
+    { id: 'p1', date: '2026-01-05', reference: 'Salmo 23:1', text: 'Jehová es mi pastor; nada me faltará.', reflection: 'Dios cuida de ti.' },
+    { id: 'p2', date: '2026-01-04', reference: 'Salmo 91:1', text: 'El que habita al abrigo del Altísimo.', reflection: 'Refugio.' },
+  ] }));
   await AsyncStorage.setItem('lc-cache:v1:sermons', JSON.stringify({
     at: 1,
     value: [

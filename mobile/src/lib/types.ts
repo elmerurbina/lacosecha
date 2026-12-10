@@ -125,3 +125,14 @@ export interface Sermon {
   youtubeUrl?: string | null;
   cover?: string | null;
 }
+
+/** Salmo del día (tabla daily_psalms, migración 008). */
+export interface Psalm {
+  id: string;
+  /** YYYY-MM-DD */
+  date: string;
+  /** Cita, p. ej. «Salmo 23:1-3». */
+  reference: string;
+  text: string;
+  reflection: string;
+}

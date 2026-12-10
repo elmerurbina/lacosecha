@@ -3,6 +3,7 @@
  * Agregar un nuevo módulo = agregar un objeto aquí (RNF-36/37).
  */
 import { h, fmtDate, fmtTime, DAYS } from './dom';
+import { psalmSendButton, psalmStatus } from './psalms';
 
 export type FieldType =
   | 'text' | 'textarea' | 'number' | 'date' | 'time' | 'select' | 'checkbox' | 'list' | 'image' | 'video' | 'url' | 'geo' | 'gallery' | 'facebook' | 'audio' | 'youtube';
@@ -51,6 +52,8 @@ export interface Resource {
   hasPublish?: boolean;
   description?: string;
   validate?: (row: Row) => string | null;
+  /** Botón extra en cada fila del listado (p. ej. «Enviar notificación»). `update` redibuja la fila. */
+  rowAction?: (row: Row, update: (patch: Row) => void) => Node | null;
   /** Genera la portada desde un fotograma del video subido si no hay una. */
   autoCover?: { video: string; cover: string };
 }
@@ -84,6 +87,35 @@ const ICON_OPTIONS = [
 const published: Field = { key: 'published', label: 'Publicado (visible en el sitio)', type: 'checkbox' };
 
 export const RESOURCES: Resource[] = [
+  {
+    path: 'salmos', table: 'daily_psalms', title: 'Salmo del día', singular: 'salmo', icon: 'book',
+    description: 'Cada salmo se muestra en la app desde su fecha y, si está activado, se envía como notificación a los teléfonos con la app instalada a la hora indicada (hora de Nicaragua).',
+    idType: 'uuid',
+    order: [{ column: 'date', ascending: false }],
+    search: ['reference', 'text', 'reflection'],
+    defaults: { send_time: '06:00', notify: true, published: true },
+    hasPublish: true,
+    columns: [
+      { key: 'reference', label: 'Salmo' },
+      { key: 'date', label: 'Fecha', render: (r) => `${fmtDate(r.date)} · ${fmtTime(r.send_time)}` },
+      { key: 'notified_at', label: 'Notificación', render: (r) => psalmStatus(r) },
+    ],
+    fields: [
+      { key: 'reference', label: 'Salmo (cita)', type: 'text', required: true, max: 80, placeholder: 'Salmo 23:1-3',
+        help: 'Aparece como título en la app y al inicio de la notificación.' },
+      { key: 'date', label: 'Fecha', type: 'date', required: true, help: 'Solo puede haber un salmo por día. Antes de esa fecha no se ve en la app.' },
+      { key: 'send_time', label: 'Hora de la notificación', type: 'time', required: true, help: 'Hora de Nicaragua. Se envía en los 10 minutos siguientes.' },
+      { key: 'text', label: 'Texto del salmo', type: 'textarea', required: true, max: 3000, full: true,
+        placeholder: 'Jehová es mi pastor; nada me faltará…' },
+      { key: 'reflection', label: 'Reflexión', type: 'textarea', required: true, max: 4000, full: true },
+      { key: 'notify', label: 'Enviar notificación a la app en la fecha y hora indicadas', type: 'checkbox' },
+      { key: 'published', label: 'Publicado (visible en la app desde su fecha)', type: 'checkbox' },
+    ],
+    validate: (r) => String(r.reference ?? '').length < 3 ? 'La cita del salmo es demasiado corta.'
+      : String(r.text ?? '').length < 10 ? 'El texto del salmo debe tener al menos 10 caracteres.'
+      : String(r.reflection ?? '').length < 10 ? 'La reflexión debe tener al menos 10 caracteres.' : null,
+    rowAction: (row, update) => psalmSendButton(row, update),
+  },
   {
     path: 'horarios', table: 'schedules', title: 'Horarios de culto', singular: 'horario', icon: 'clock',
     description: 'Cultos, reuniones y actividades semanales. Se muestran en Inicio, Horarios y el calendario.',

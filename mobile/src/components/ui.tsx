@@ -40,14 +40,16 @@ type ButtonProps = {
   loading?: boolean;
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
+  testID?: string;
 };
 
-export function Button({ label, onPress, icon, variant = 'gold', small, disabled, loading, accessibilityHint, style }: ButtonProps) {
+export function Button({ label, onPress, icon, variant = 'gold', small, disabled, loading, accessibilityHint, style, testID }: ButtonProps) {
   const gold = variant === 'gold';
   const fg = gold ? colors.onGold : colors.white;
   return (
     <Pressable
       onPress={onPress}
+      testID={testID}
       disabled={disabled || loading}
       accessibilityRole="button"
       accessibilityLabel={label}

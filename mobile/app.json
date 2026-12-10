@@ -2,8 +2,8 @@
   "expo": {
     "name": "La Cosecha",
     "slug": "la-cosecha",
-    "description": "App oficial de la Comunidad Evangélica La Cosecha (Juigalpa, Chontales, Nicaragua): horarios, eventos, prédicas, ministerios, células y peticiones de oración.",
-    "version": "1.0.0",
+    "description": "App oficial de la Comunidad Evangélica La Cosecha (Juigalpa, Chontales, Nicaragua): horarios, eventos, prédicas, salmo del día, ministerios, células y peticiones de oración.",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "lacosecha",
@@ -48,7 +48,7 @@
         "android.permission.VIBRATE",
         "com.google.android.gms.permission.AD_ID",
         "android.permission.FOREGROUND_SERVICE_MICROPHONE",
-        "android.permission.POST_NOTIFICATIONS"
+        "android.permission.RECEIVE_BOOT_COMPLETED"
       ],
       "allowBackup": false,
       "softwareKeyboardLayoutMode": "resize",
@@ -96,6 +96,14 @@
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#E3A92B",
+          "defaultChannel": "salmo-del-dia"
         }
       ]
     ],

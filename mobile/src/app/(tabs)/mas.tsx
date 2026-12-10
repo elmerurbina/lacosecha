@@ -9,6 +9,7 @@ import { openLink } from '../../lib/links';
 import { HIT, colors, fonts, radius } from '../../lib/theme';
 
 const ITEMS: { href: Href; icon: IoniconName; label: string; text: string }[] = [
+  { href: '/salmo', icon: 'book-outline', label: 'Salmo del día', text: 'Un salmo y una reflexión cada día' },
   { href: '/quienes-somos', icon: 'book', label: 'Quiénes somos', text: 'Historia, misión, visión y liderazgo' },
   { href: '/ministerios', icon: 'people', label: 'Ministerios', text: 'Hay un lugar para ti' },
   { href: '/celulas', icon: 'home', label: 'Células', text: 'Grupos de crecimiento en hogares' },
@@ -16,7 +17,7 @@ const ITEMS: { href: Href; icon: IoniconName; label: string; text: string }[] = 
   { href: '/oracion', icon: 'heart', label: 'Petición de oración', text: 'Oramos por ti' },
   { href: '/privacidad', icon: 'shield-checkmark', label: 'Aviso de privacidad', text: 'Cómo tratamos tu información' },
   { href: '/terminos', icon: 'document-text', label: 'Términos y condiciones', text: 'Condiciones de uso de la app' },
-  { href: '/ajustes', icon: 'settings', label: 'Ajustes y acerca de', text: 'Estadísticas, caché y versión' },
+  { href: '/ajustes', icon: 'settings', label: 'Ajustes y acerca de', text: 'Notificaciones, estadísticas y versión' },
 ];
 
 export default function Mas() {

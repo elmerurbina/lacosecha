@@ -9,7 +9,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test:sql": "node supabase/tests/008_daily_psalms_push.test.mjs"
   },
   "dependencies": {
     "@astrojs/vercel": "^11.0.22",
@@ -18,6 +19,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@electric-sql/pglite": "^0.6.3",
     "typescript": "^6.0.3"
   }
 }

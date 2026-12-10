@@ -1,12 +1,14 @@
-/** Ajustes y acerca de: estadísticas anónimas, borrar datos guardados y versión. */
+/** Ajustes y acerca de: notificaciones, estadísticas anónimas, borrar datos guardados y versión. */
 import * as Application from 'expo-application';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
+import { explainResult } from '../components/PushOptIn';
 import { Screen } from '../components/Screen';
 import { Body, Button, Card, Title } from '../components/ui';
 import { __resetContentCache, useContent } from '../hooks/useContent';
+import { usePush } from '../hooks/usePush';
 import { isAnalyticsEnabled, setAnalyticsEnabled } from '../lib/analytics';
 import { SITE_URL } from '../lib/config';
 import { openLink } from '../lib/links';
@@ -16,6 +18,7 @@ import { HIT, colors, fonts } from '../lib/theme';
 export default function Ajustes() {
   const { data: site } = useContent('site');
   const [analytics, setAnalytics] = useState(true);
+  const push = usePush();
 
   useEffect(() => { void isAnalyticsEnabled().then(setAnalytics); }, []);
 
@@ -45,6 +48,30 @@ export default function Ajustes() {
 
   return (
     <Screen>
+      {push.status && push.status !== 'unsupported' ? (
+        <Card style={styles.card}>
+          <Title size={20}>Notificaciones</Title>
+          <View style={styles.row}>
+            <Text style={styles.label} nativeID="lbl-push">Salmo del día</Text>
+            <Switch
+              value={push.status === 'enabled'}
+              disabled={push.busy}
+              onValueChange={async (on) => { if (on) explainResult(await push.enable()); else await push.disable(); }}
+              accessibilityLabelledBy="lbl-push"
+              accessibilityLabel="Recibir el salmo del día como notificación"
+              trackColor={{ true: colors.goldDark, false: colors.surface3 }}
+              thumbColor={push.status === 'enabled' ? colors.gold : colors.muted}
+              testID="push-switch"
+            />
+          </View>
+          <Body muted style={{ fontSize: 13.5 }}>
+            {push.status === 'denied'
+              ? 'Las notificaciones están bloqueadas en los ajustes de Android. Vuelve a activarlas aquí y permite las notificaciones de La Cosecha.'
+              : 'Una notificación al día con el salmo y su reflexión. Al desactivarla se borra del servidor el identificador de notificaciones de este teléfono.'}
+          </Body>
+        </Card>
+      ) : null}
+
       <Card style={styles.card}>
         <Title size={20}>Privacidad</Title>
         <View style={styles.row}>

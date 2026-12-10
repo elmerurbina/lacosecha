@@ -24,6 +24,8 @@ export function friendlyError(err: unknown): string {
   if (msg.includes('failed to fetch') || msg.includes('network')) return 'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.';
   if (code === '42501' || msg.includes('row-level security') || msg.includes('forbidden') || e?.status === 403)
     return 'No tienes permisos para realizar esta acción.';
+  if (code === '23505' && msg.includes('daily_psalms_date')) return 'Ya hay un salmo para esa fecha. Elige otro día o edita el existente.';
+  if (code === '22023' && e?.message) return e.message;
   if (code === '23505') return 'Ya existe un registro con ese identificador o nombre.';
   if (code === '23514') return 'Algún dato no cumple las reglas de validación (largo o formato).';
   if (code === '23502') return 'Falta completar un campo obligatorio.';

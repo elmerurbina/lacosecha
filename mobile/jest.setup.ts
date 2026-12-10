@@ -53,3 +53,28 @@ jest.mock('expo-audio', () => {
     setAudioModeAsync: jest.fn(() => Promise.resolve()),
   };
 });
+
+// Notificaciones simuladas: `__state` permite fijar el permiso, el token y la última notificación tocada.
+jest.mock('expo-notifications', () => {
+  const initial = () => ({ status: 'undetermined', canAskAgain: true, requestResult: 'granted', token: 'ExponentPushToken[abc_123-XYZ]', last: null as unknown });
+  const state = initial();
+  const listeners: ((r: unknown) => void)[] = [];
+  return {
+    __state: state,
+    __reset: () => { Object.assign(state, initial()); listeners.length = 0; },
+    __tap: (r: unknown) => listeners.forEach((fn) => fn(r)),
+    AndroidImportance: { DEFAULT: 5, HIGH: 6, MAX: 7 },
+    setNotificationHandler: jest.fn(),
+    setNotificationChannelAsync: jest.fn(() => Promise.resolve(null)),
+    getPermissionsAsync: jest.fn(async () => ({ status: state.status, canAskAgain: state.canAskAgain })),
+    requestPermissionsAsync: jest.fn(async () => { state.status = state.requestResult; return { status: state.status }; }),
+    getExpoPushTokenAsync: jest.fn(async () => ({ type: 'expo', data: state.token })),
+    getLastNotificationResponse: jest.fn(() => state.last),
+    clearLastNotificationResponse: jest.fn(() => { state.last = null; }),
+    addNotificationResponseReceivedListener: jest.fn((fn: (r: unknown) => void) => {
+      listeners.push(fn);
+      return { remove: () => listeners.splice(listeners.indexOf(fn), 1) };
+    }),
+  };
+});
+beforeEach(() => { (jest.requireMock('expo-notifications') as { __reset: () => void }).__reset(); });

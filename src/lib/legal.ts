@@ -9,7 +9,7 @@
  * TODO: revisar con asesoría legal conforme a la Ley N.º 787 de Protección de Datos Personales de Nicaragua.
  */
 
-export const LEGAL_UPDATED = '2 de diciembre de 2026';
+export const LEGAL_UPDATED = '10 de diciembre de 2026';
 
 export type LegalBlock =
   | string
@@ -44,6 +44,7 @@ export function privacySections(o: Org): LegalSection[] {
       blocks: [
         { lead: 'Peticiones de oración.', text: 'Si envías una petición, nos proporcionas de forma voluntaria el texto de tu petición (obligatorio) y, si quieres, tu nombre y un teléfono o correo de contacto. También guardamos si la marcaste como privada, la fecha de envío y tu aceptación de este aviso.' },
         { lead: 'Estadísticas anónimas de uso.', text: 'Registramos qué páginas o pantallas se abren y los toques en botones de contacto, redes sociales y reproductores, con la fecha y hora, la plataforma (sitio o app) y dos identificadores aleatorios: uno de la instalación o navegador y otro de la sesión. Estos identificadores no incluyen tu nombre, teléfono, correo, ubicación ni identificadores publicitarios. En la app puedes desactivarlas en «Más → Ajustes y acerca de»; al hacerlo se borra el identificador.' },
+        { lead: 'Notificaciones del salmo del día (solo en la app y solo si las activas).', text: 'Si activas las notificaciones, guardamos el identificador de notificaciones que el servicio de Expo genera para tu teléfono (un código aleatorio del tipo «ExponentPushToken[…]»), el sistema operativo (Android) y la fecha del último uso de la app. No incluye tu nombre, número de teléfono, correo ni ubicación. Puedes desactivarlas en «Más → Ajustes y acerca de» o en los ajustes de Android; al desactivarlas en la app se borra ese identificador de nuestro servidor.' },
         { lead: 'Datos técnicos.', text: 'Como cualquier servicio en internet, nuestros proveedores de alojamiento pueden registrar de forma temporal datos técnicos de cada conexión (dirección IP, tipo de navegador o dispositivo) para su funcionamiento y seguridad.' },
         { lead: 'Datos que se quedan en tu teléfono.', text: 'La app guarda en tu dispositivo una copia del contenido público (horarios, eventos, prédicas, etc.) para funcionar sin conexión, tus preferencias y la cantidad de peticiones enviadas en la última hora (para evitar abusos). Esta información no se envía a nadie.' },
       ],
@@ -68,6 +69,7 @@ export function privacySections(o: Org): LegalSection[] {
           list: [
             'Peticiones de oración: para que nuestro equipo pastoral y de intercesión ore por ti y, solo si dejas un contacto, se comunique contigo. La base es tu consentimiento, que das al enviarla.',
             'Estadísticas anónimas: para saber qué secciones resultan útiles y mejorar el contenido. Puedes desactivarlas en la app.',
+            'Identificador de notificaciones: únicamente para enviarte el salmo del día. La base es tu consentimiento, que das al activarlas y puedes retirar cuando quieras.',
             'Datos técnicos: para mantener el servicio funcionando y protegerlo contra abusos.',
           ],
         },
@@ -82,6 +84,7 @@ export function privacySections(o: Org): LegalSection[] {
           list: [
             'Supabase: base de datos y almacenamiento de archivos (peticiones de oración, estadísticas y contenido publicado).',
             'Vercel: alojamiento del sitio web.',
+            'Expo (650 Industries) y Google Firebase Cloud Messaging: entrega de las notificaciones del salmo del día a los teléfonos que las activaron. Reciben el identificador de notificaciones y el texto de la notificación.',
           ],
         },
         'Sus servidores pueden estar fuera de Nicaragua (por ejemplo, en Estados Unidos). También podríamos entregar información si una autoridad competente lo exige conforme a la ley.',
@@ -95,6 +98,7 @@ export function privacySections(o: Org): LegalSection[] {
           links: [
             { label: 'Política de privacidad de Google', url: 'https://policies.google.com/privacy' },
             { label: 'Política de privacidad de Meta (Facebook)', url: 'https://www.facebook.com/privacy/policy/' },
+            { label: 'Política de privacidad de Expo', url: 'https://expo.dev/privacy' },
           ],
         },
         'Los botones de WhatsApp, teléfono, correo, Google Calendar, Instagram y TikTok abren la aplicación o página correspondiente; lo que hagas allí se rige por las políticas de cada servicio.',
@@ -107,6 +111,7 @@ export function privacySections(o: Org): LegalSection[] {
           list: [
             'Peticiones de oración: se eliminan automáticamente a los tres (3) meses de su envío.',
             'Estadísticas de uso: se eliminan automáticamente a los dos (2) años.',
+            'Identificador de notificaciones: hasta que desactives las notificaciones; si desinstalas la app o no la abres en seis (6) meses, se elimina automáticamente.',
             'Copia del contenido en tu teléfono: hasta que la borres desde Ajustes o desinstales la app.',
           ],
         },
@@ -115,7 +120,7 @@ export function privacySections(o: Org): LegalSection[] {
     {
       title: 'Seguridad',
       blocks: [
-        'Toda la información viaja cifrada (HTTPS). La base de datos aplica reglas de acceso por fila: el público solo puede enviar peticiones y leer el contenido publicado. Solo el personal administrativo autorizado puede consultar las peticiones, mediante un panel protegido con autenticación, y nunca se publican en el sitio ni en la app. Ningún sistema es totalmente infalible, pero revisamos estas medidas de forma periódica.',
+        'Toda la información viaja cifrada (HTTPS). La base de datos aplica reglas de acceso por fila: el público solo puede enviar peticiones, registrar o borrar su propio identificador de notificaciones y leer el contenido publicado; nadie puede consultar los identificadores desde internet. Solo el personal administrativo autorizado puede consultar las peticiones, mediante un panel protegido con autenticación, y nunca se publican en el sitio ni en la app. Ningún sistema es totalmente infalible, pero revisamos estas medidas de forma periódica.',
       ],
     },
     {
@@ -152,7 +157,7 @@ export function termsSections(o: Org): LegalSection[] {
     {
       title: 'El servicio',
       blocks: [
-        'El sitio y la app son gratuitos y tienen fines informativos y pastorales: horarios de reuniones, eventos, anuncios, prédicas, ministerios, células, datos de contacto y el envío de peticiones de oración. No requieren registro, no contienen publicidad ni compras y no se venden datos.',
+        'El sitio y la app son gratuitos y tienen fines informativos y pastorales: horarios de reuniones, eventos, anuncios, prédicas, el salmo del día, ministerios, células, datos de contacto y el envío de peticiones de oración. No requieren registro, no contienen publicidad ni compras y no se venden datos.',
         'Los horarios, eventos y ubicaciones pueden cambiar. Hacemos lo posible por mantenerlos al día; ante cualquier duda, confírmalos con nosotros.',
       ],
     },

@@ -26,18 +26,27 @@ en la app automáticamente.
 ### Navegación
 
 Barra inferior con cinco pestañas: **Inicio**, **Horarios**, **Eventos**, **Prédicas** y **Más**.
-En «Más» están Quiénes somos, Ministerios, Células, Contacto, Petición de oración, Aviso de privacidad,
+En «Más» están Salmo del día, Quiénes somos, Ministerios, Células, Contacto, Petición de oración, Aviso de privacidad,
 Términos y condiciones y Ajustes.
 En todas las pantallas se puede **deslizar hacia abajo para actualizar** el contenido.
 
 ### Inicio
 - Portada con el nombre, lema («Jehová peleará por nosotros…» — Éxodo 14:14) y botones «Horarios» y «Cómo llegar».
 - **Accesos rápidos**: Horarios, Ministerios, Eventos, Prédicas, Oración y Ubicación.
+- **Salmo del día**: la cita y el inicio del salmo de hoy; al tocarlo se abre completo con su reflexión.
+- Invitación a **activar las notificaciones** del salmo (solo si aún no están activadas).
 - Bienvenida con la descripción de la iglesia y sus pastores.
 - **Horario de la semana** con el día de hoy resaltado (ver Horarios).
 - **Próximos eventos** (los 3 siguientes); si no hay, enlaces a Facebook, Instagram y TikTok.
 - Tres ministerios destacados, los anuncios más recientes y la galería de fotos.
 - Invitación a enviar una **petición de oración** o escribir por **WhatsApp**.
+
+### Salmo del día
+- El salmo de hoy (cita, texto y **reflexión**) que publica la iglesia desde el panel, con botón **Compartir**.
+- **Salmos anteriores** (hasta 30): al tocar uno se muestra arriba. Los salmos programados para días futuros no se ven antes de su fecha.
+- **Notificación diaria** opcional: la app nunca pide permiso al abrirse; la persona toca «Activar notificaciones»
+  y Android pide el permiso. La notificación llega a la hora que elige la iglesia y al tocarla abre ese salmo.
+  Configuración y pruebas: `NOTIFICACIONES.md`.
 
 ### Horarios y ubicación
 - Agenda de la **semana actual** (domingo a sábado, hora de Nicaragua) con cada culto y reunión en su color.
@@ -106,6 +115,7 @@ Textos completos dentro de la app, idénticos a los del sitio (`https://comunida
   términos de YouTube, Google Maps y Meta), disponibilidad y responsabilidad, privacidad, cambios y ley aplicable.
 
 ### Ajustes y acerca de
+- Activar/desactivar las **notificaciones del salmo del día** (al desactivarlas se borra del servidor el token del teléfono; si Android las bloqueó, lo explica y ofrece abrir los ajustes).
 - Activar/desactivar las **estadísticas anónimas de uso** (al desactivarlas se borra el identificador aleatorio).
 - Accesos al aviso de privacidad y a los términos.
 - **Solicitar la eliminación de datos** por correo.
@@ -138,6 +148,7 @@ Ten a mano todo lo de tu iglesia:
 • CÓMO LLEGAR: mapa del templo y navegación directa con Google Maps.
 • EVENTOS: calendario por mes, semana o día, con los cultos semanales y las actividades especiales.
 • ANUNCIOS Y GALERÍA: comunicados de la iglesia y fotografías de nuestra comunidad.
+• SALMO DEL DÍA: cada día un salmo con su reflexión; si quieres, te avisamos con una notificación.
 • PRÉDICAS: mira o escucha los mensajes de nuestros cultos (video, YouTube, Facebook o audio), organizados por mes y año.
 • MINISTERIOS: conoce Generación de Fuego, Escuela de Líderes, Discipulado, Programa Esperanza, Evangelismo, Alabanza, Intercesión y Multimedia.
 • CÉLULAS: encuentra el grupo de crecimiento más cercano a tu casa, con su ubicación en el mapa.
@@ -219,8 +230,8 @@ por capturas de un teléfono real. No agregar textos engañosos ni marcos con lo
 **¿Ofrecen una forma de solicitar la eliminación de datos?** Sí — por correo a
 `amor.fe.y.familia@gmail.com` (también desde Ajustes → «Solicitar eliminación de mis datos»).
 Las peticiones se eliminan solas a los 3 meses.
-**¿Se comparten datos con terceros?** **No** (Supabase actúa como proveedor de servicio/hosting, lo que Google no
-considera «compartir»).
+**¿Se comparten datos con terceros?** **No** (Supabase, Expo y Firebase Cloud Messaging actúan como proveedores de
+servicio, lo que Google no considera «compartir»).
 
 | Tipo de dato (Play) | ¿Recopilado? | ¿Compartido? | ¿Opcional? | Finalidad | Notas |
 |---|---|---|---|---|---|
@@ -229,7 +240,7 @@ considera «compartir»).
 | Información personal → **Número de teléfono** | Sí | No | Sí | Funcionalidad de la app (contacto pastoral) | Campo opcional «teléfono o correo». |
 | Mensajes → **Otros mensajes en la app** | Sí | No | Sí | Funcionalidad de la app | Texto de la petición de oración (solo si se envía una). |
 | Actividad en la app → **Interacciones con la app** | Sí | No | Sí (se desactiva en Ajustes) | Estadísticas | Pantallas abiertas y toques en botones de contacto, redes y «Ver en YouTube/Facebook». |
-| Identificadores del dispositivo u otros → **ID del dispositivo u otro** | Sí | No | Sí (se desactiva en Ajustes) | Estadísticas | Identificador aleatorio generado por la app (no es el ID de Android ni el de publicidad). |
+| Identificadores del dispositivo u otros → **ID del dispositivo u otro** | Sí | No | Sí (se desactiva en Ajustes) | Estadísticas · **Funcionalidad de la app** | Identificador aleatorio generado por la app (no es el ID de Android ni el de publicidad) y, solo si la persona activa las notificaciones, el token de notificaciones de Expo/FCM. |
 
 **No recopila**: ubicación, contactos, fotos/videos, archivos, audio, calendario, información financiera,
 de salud, historial web, ID de publicidad ni registros de fallos.
@@ -241,10 +252,15 @@ El audio de las prédicas se **reproduce**, no se graba: la app no tiene permiso
 
 **Procesamiento efímero**: No. **Tratamiento de datos de menores**: no está dirigida a menores de 13 años.
 
-> Importante: si en el futuro se agregan funciones (notificaciones push, inicio de sesión, analítica de terceros
-> como Firebase/Sentry), hay que actualizar esta sección y el aviso de privacidad **antes** de publicar la versión.
+**Notificaciones (v1.1.0)**: se usa Firebase **solo** para Cloud Messaging (sin Google Analytics de Firebase ni
+Crashlytics). El permiso `POST_NOTIFICATIONS` se pide únicamente cuando la persona toca «Activar notificaciones».
+
+> Importante: si en el futuro se agregan funciones (inicio de sesión, analítica de terceros como Firebase Analytics o
+> Sentry), hay que actualizar esta sección y el aviso de privacidad **antes** de publicar la versión.
 
 ## 7. Requisitos previos a la publicación
+
+- [ ] **v1.1.0 (Salmo del día)**: seguir `NOTIFICACIONES.md` (migración 008, Firebase, EAS, prueba en teléfono, nuevo `.aab`).
 
 - [ ] Ejecutar en el SQL Editor de Supabase `supabase/007_contact_update.sql` (nuevo teléfono/WhatsApp y correo), o cambiarlos en el panel → Contenido del sitio.
 - [ ] Ejecutar en el SQL Editor de Supabase `supabase/006_sermon_audio_youtube.sql` (agrega audio MP3 y YouTube a las prédicas y permite subir MP3).

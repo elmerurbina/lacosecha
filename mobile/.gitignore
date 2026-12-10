@@ -43,3 +43,7 @@ yarn-error.*
 # Credenciales de Google Play (nunca subir al repositorio)
 google-play-service-account.json
 *.keystore
+
+# Clave privada de Firebase (FCM V1): se sube a EAS, NUNCA al repositorio
+*firebase-adminsdk*.json
+fcm-service-account*.json

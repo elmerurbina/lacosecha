@@ -9,7 +9,7 @@ import { SITE_URL, SUPABASE_ANON_KEY, SUPABASE_URL, isConfigured, resolveUrl } f
 import { parseFacebookUrl } from './facebook';
 import * as seed from './seed';
 import type {
-  AboutSection, Announcement, CellGroup, ChurchEvent, GalleryItem, Ministry, Schedule, Sermon, SiteInfo,
+  AboutSection, Announcement, CellGroup, ChurchEvent, GalleryItem, Ministry, Psalm, Schedule, Sermon, SiteInfo,
 } from './types';
 
 const TIMEOUT = 12_000;
@@ -145,6 +145,12 @@ export const loaders = {
     const resolved = rows.some((r) => r.facebookUrl) ? await sermonVideoLinks() : {};
     return rows.map((r) => ({ ...r, facebookUrl: (r.facebookUrl && resolved[r.id]) || r.facebookUrl }));
   },
+  async psalms(): Promise<Psalm[]> {
+    // RLS solo entrega los publicados de hoy o antes (hora de Nicaragua).
+    // Si la migración 008 aún no se ejecutó (tabla inexistente → 404), no es un error de conexión: no hay salmos.
+    return request<Psalm>('daily_psalms', 'select=id,date,reference,text,reflection&published=eq.true&order=date.desc&limit=60')
+      .catch((e: Error) => { if (/HTTP 404$/.test(e.message)) return []; throw e; });
+  },
 };
 
 export type ContentKey = keyof typeof loaders;
@@ -164,4 +170,5 @@ export const fallbacks: ContentMap = {
   announcements: withImages(seed.announcements, ['image']),
   gallery: withImages(seed.gallery, ['image']),
   sermons: seed.sermons,
+  psalms: [],
 };

@@ -90,6 +90,7 @@ async function renderList(root: HTMLElement, r: Resource) {
           : c.render ? c.render(row) : String(row[c.key] ?? '—'))),
       r.hasPublish ? h('td', { dataset: { label: 'Estado' } }, pubBtn) : null,
       h('td', { class: 'actions' },
+        r.rowAction?.(row, (patch) => { Object.assign(row, patch); draw(); }) ?? null,
         h('a', { class: 'icon-btn', href: `#/${r.path}/${encodeURIComponent(row.id)}`, 'aria-label': `Editar ${row.title ?? row.name ?? row.host ?? ''}` }, icon('edit')),
         h('button', { type: 'button', class: 'icon-btn icon-btn--danger', 'aria-label': `Eliminar ${row.title ?? row.name ?? row.host ?? ''}`,
           onclick: async () => {

@@ -6,7 +6,8 @@ App Android (y compatible con iOS) de la **Comunidad Evangélica La Cosecha**, h
 así que cualquier cambio en el panel aparece en la web y en la app sin publicar una nueva versión.
 
 > La documentación de funcionalidades y el material para la ficha de Google Play están en
-> [`FUNCIONALIDADES.md`](FUNCIONALIDADES.md).
+> [`FUNCIONALIDADES.md`](FUNCIONALIDADES.md). El Salmo del día con notificaciones push (Firebase, EAS, pruebas y
+> publicación de la versión 1.1.0) está en [`NOTIFICACIONES.md`](NOTIFICACIONES.md).
 
 ---
 
@@ -164,6 +165,11 @@ todo lo que va en el APK/AAB es público. Los permisos reales los imponen las po
 - `openLink` solo abre esquemas `https:`, `tel:`, `mailto:`, `geo:`, `whatsapp:`.
 - `allowBackup=false`: el identificador anónimo y la caché no viajan a copias de seguridad.
 - Sin cuentas, sin tokens de usuario, sin datos sensibles guardados en el dispositivo.
+- Notificaciones: el token de Expo se registra con funciones `security definer` (`register_push_device` /
+  `unregister_push_device`); la tabla `push_devices` no tiene políticas de lectura, así que nadie puede listar los tokens
+  con la clave pública. El envío solo lo pueden iniciar pg_cron o un administrador (`admin_send_psalm`). La app solo
+  navega a rutas propias (`/salmo?id=<uuid>`) desde una notificación (`notificationRoute`). La clave privada FCM V1 se
+  guarda en EAS, nunca en el repositorio (`*firebase-adminsdk*.json` en `.gitignore`).
 - `security-test.ts` verifica en cada `npm test`: que no haya claves secretas ni JWT en el código, que no haya URLs `http://`,
   los permisos bloqueados, la configuración de audio/video, los esquemas de `openLink`, los atributos de todos los WebViews
   y que el aviso de privacidad de la app sea idéntico al del sitio.
@@ -178,7 +184,7 @@ todo lo que va en el APK/AAB es público. Los permisos reales los imponen las po
 | **Formato AAB** | Perfil `production` de EAS → `app-bundle`. |
 | **Firma** | EAS genera y guarda la clave de subida; activar **Play App Signing** en Play Console. |
 | **versionCode** | `appVersionSource: remote` + `autoIncrement` en EAS: cada build de producción sube el número. |
-| **Permisos mínimos** | Solo permisos normales (`INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `MODIFY_AUDIO_SETTINGS`). Se bloquean explícitamente (`blockedPermissions`) ubicación, cámara, micrófono, almacenamiento, medios, `SYSTEM_ALERT_WINDOW`, `VIBRATE`, servicios en primer plano y `AD_ID`. No hay permisos peligrosos, así que no hace falta pantalla de solicitud de permisos. |
+| **Permisos mínimos** | Permisos normales (`INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `MODIFY_AUDIO_SETTINGS`, y los de Firebase Cloud Messaging) más **`POST_NOTIFICATIONS`** (v1.1.0), que solo se pide cuando la persona toca «Activar notificaciones», después de crear el canal «Salmo del día». Se bloquean explícitamente (`blockedPermissions`) ubicación, cámara, micrófono, almacenamiento, medios, `SYSTEM_ALERT_WINDOW`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED`, servicios en primer plano y `AD_ID`. |
 | **Servicios en primer plano** | `expo-video` con `supportsBackgroundPlayback: false` y `expo-audio` con `enableBackgroundPlayback: false` → no se declara `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (evita el formulario de declaración). |
 | **YouTube** | Reproductor oficial embebido (sin descargar ni extraer el video, sin ocultar anuncios ni marca) y pausa al salir de la pantalla: cumple las condiciones de YouTube. Los términos enlazan las condiciones de YouTube y la política de Google. |
 | **ID de publicidad** | No se usa; `AD_ID` bloqueado. En Play Console responder «No» a «¿Usa el ID de publicidad?». |
@@ -186,7 +192,7 @@ todo lo que va en el APK/AAB es público. Los permisos reales los imponen las po
 | **Gesto «atrás» predictivo** | `predictiveBackGestureEnabled: true` (`enableOnBackInvokedCallback`). |
 | **Política de privacidad** | En la app (Más → Aviso de privacidad) y en `https://comunidadlacosecha.com/privacidad`; mismo texto (`lib/legal.ts`). Términos en Más → Términos y condiciones y `/terminos`. |
 | **Eliminación de datos** | No hay cuentas. Ajustes ofrece desactivar estadísticas (borra el ID), borrar caché y un correo para solicitar eliminación de peticiones. |
-| **Accesibilidad** | Áreas táctiles ≥ 48 dp, `accessibilityRole/Label/State` en controles, regiones `live` en errores y estados, íconos decorativos ocultos a TalkBack. `accessibility-test.tsx` recorre las 13 pantallas y exige rol y nombre en cada control y descripción en cada imagen, y comprueba el contraste WCAG AA (≥ 4.5:1) de todos los colores de texto. La barra del audio es «ajustable» (TalkBack: deslizar arriba/abajo = ±15 s). |
+| **Accesibilidad** | Áreas táctiles ≥ 48 dp, `accessibilityRole/Label/State` en controles, regiones `live` en errores y estados, íconos decorativos ocultos a TalkBack. `accessibility-test.tsx` recorre las 14 pantallas y exige rol y nombre en cada control y descripción en cada imagen, y comprueba el contraste WCAG AA (≥ 4.5:1) de todos los colores de texto. La barra del audio es «ajustable» (TalkBack: deslizar arriba/abajo = ±15 s). |
 | **Tamaño** | `enableMinifyInReleaseBuilds` (R8) y `enableShrinkResourcesInReleaseBuilds`. |
 | **Contenido generado por usuarios** | Las peticiones de oración **no se publican**; solo las lee el equipo pastoral. No aplica la política de UGC. |
 
@@ -227,6 +233,17 @@ todo lo que va en el APK/AAB es público. Los permisos reales los imponen las po
   `MODIFY_AUDIO_SETTINGS`, de `expo-audio`) y ningún servicio en primer plano. Aviso de privacidad, términos y enlaces
   `lacosecha://terminos` verificados.
 
+### Verificación realizada (v1.1.0, 10 de diciembre de 2026)
+
+- `npm test` (284 pruebas), `npm run typecheck`, `npx expo lint`, `npm run doctor` (20/20) y, en la raíz,
+  `npm run test:sql`, `astro check` (0 errores) y `astro build`: OK.
+- `gradlew assembleRelease` con `expo-notifications`: OK. Manifiesto: `targetSdk 36`; se suma `POST_NOTIFICATIONS`
+  (se pide solo al tocar «Activar notificaciones»), el receptor de Firebase Cloud Messaging y el canal por defecto
+  `salmo-del-dia`; sigue sin permisos de ubicación, cámara, micrófono ni almacenamiento.
+- Emulador (release, sin `google-services.json`): pantalla «Salmo del día», entrada en «Más» y versión 1.1.0; sin
+  Firebase la app oculta las notificaciones, como se espera. La entrega real de una notificación se comprueba en un
+  teléfono siguiendo `NOTIFICACIONES.md` (Parte E), porque necesita el proyecto de Firebase de la iglesia.
+
 ### Compilar en local (sin EAS)
 
 ```bash
@@ -253,7 +270,7 @@ El proyecto generado firma con la clave de *debug*; para Play hay que configurar
 
 ## 6. Pruebas
 
-`npm test` ejecuta 240 pruebas con **jest-expo** y **@testing-library/react-native**:
+`npm test` ejecuta 284 pruebas con **jest-expo** y **@testing-library/react-native**:
 
 - `utils-test.ts` — formatos de fecha/hora, hora de Nicaragua (UTC-6), enlaces de WhatsApp/Maps, coordenadas, configuración.
 - `calendar-test.ts` — próxima reunión y enlaces de Google Calendar, cuadrícula mensual/semanal, próximos eventos, agrupación de prédicas.
@@ -264,9 +281,14 @@ El proyecto generado firma con la clave de *debug*; para Play hay que configurar
 - `screens-test.tsx` — la app completa con Expo Router: cada pantalla se muestra y la navegación funciona.
 - `youtube-test.ts` — enlaces de YouTube (watch, youtu.be, shorts, live, embed, tiempo de inicio), enlaces rechazados, lista blanca y HTML del reproductor, columnas nuevas de `sermons`.
 - `security-test.ts` — secretos, HTTPS, permisos y manifiesto, enlaces externos, WebViews, límites del formulario, coherencia del aviso de privacidad y los términos.
-- `accessibility-test.tsx` — rol y nombre de cada control y descripción de cada imagen en las 13 pantallas; contraste de colores.
+- `psalms-test.tsx` — consulta de `daily_psalms`, salmos futuros ocultos, pantalla del salmo, salmos anteriores, `?id=`, compartir, Inicio y «Más».
+- `notifications-test.tsx` — canal antes del permiso, permiso concedido/negado/bloqueado, registro y borrado del token, renovación al abrir la app, sin Firebase o fuera de Android, rutas aceptadas desde una notificación, apertura con la app cerrada y abierta, botón «Activar» e interruptor de Ajustes.
+- `accessibility-test.tsx` — rol y nombre de cada control y descripción de cada imagen en las 14 pantallas; contraste de colores.
 
-Los módulos nativos (video, audio, WebView, almacenamiento, márgenes seguros) se simulan en `jest.setup.ts`
+El SQL de la migración 008 se prueba aparte, desde la raíz del proyecto, con `npm run test:sql` (PostgreSQL embebido con
+simulaciones de pg_net y pg_cron: registro de tokens, RLS, envío en lotes de 100, hora de envío, limpieza de tokens).
+
+Los módulos nativos (video, audio, notificaciones, WebView, almacenamiento, márgenes seguros) se simulan en `jest.setup.ts`
 y ninguna prueba sale a la red.
 
 ## 7. Mantenimiento
