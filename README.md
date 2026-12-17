@@ -33,6 +33,7 @@ Sin variables de entorno el sitio usa los datos de `src/data/seed.ts` y el panel
    - `supabase/006_sermon_audio_youtube.sql` — prédicas en audio MP3 y enlaces de YouTube
    - `supabase/007_contact_update.sql` — teléfono/WhatsApp y correo de contacto actuales (con el nombre de quien atiende)
    - `supabase/008_daily_psalms_push.sql` — Salmo del día y notificaciones push de la app (requiere **pg_net**; ver `mobile/NOTIFICACIONES.md`). Prueba local: `npm run test:sql`
+   - `supabase/009_contact_email.sql` — correo de contacto actual (reemplaza el del 007)
    Requiere las extensiones **pg_cron** y **pg_net** (Database → Extensions).
 3. Crea las cuentas de administración en Authentication → Users → *Add user*
    (no hay registro público) y autorízalas:

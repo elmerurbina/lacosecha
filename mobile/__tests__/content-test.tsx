@@ -34,7 +34,7 @@ describe('content', () => {
   });
 
   it('el contacto de respaldo lleva el nombre de quien atiende', () => {
-    expect(fallbacks.site).toMatchObject({ phone: '+505 5789 3565', phoneContact: 'Mackferson Sequeira', whatsapp: '50557893565', email: 'amor.fe.y.familia@gmail.com', emailContact: 'Fátima González' });
+    expect(fallbacks.site).toMatchObject({ phone: '+505 5789 3565', phoneContact: 'Mackferson Sequeira', whatsapp: '50557893565', email: 'mackferson203@gmail.com', emailContact: 'Mackferson Sequeira' });
   });
 
   it('un número o correo distinto del panel no hereda el nombre de respaldo', () => {

@@ -41,6 +41,7 @@ pg_cron cada 10 min → send_due_psalms() ──pg_net──▶ Servicio push de
 
 1. Entra a **supabase.com → tu proyecto → SQL Editor → New query**.
 2. Si aún no lo hiciste, ejecuta antes `supabase/006_sermon_audio_youtube.sql` y `supabase/007_contact_update.sql`.
+   Después de esos, ejecuta siempre `supabase/009_contact_email.sql` (correo de contacto actual; el 007 pone el anterior).
 3. Copia todo el contenido de **`supabase/008_daily_psalms_push.sql`**, pégalo y pulsa **Run**.
    Se puede ejecutar varias veces sin problema.
 4. Comprueba que quedó bien ejecutando:

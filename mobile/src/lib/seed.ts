@@ -27,8 +27,8 @@ export const siteInfo: SiteInfo = {
   phone: '+505 5789 3565',
   phoneContact: 'Mackferson Sequeira',
   whatsapp: '50557893565',
-  email: 'amor.fe.y.familia@gmail.com',
-  emailContact: 'Fátima González',
+  email: 'mackferson203@gmail.com',
+  emailContact: 'Mackferson Sequeira',
   motto: 'Jehová peleará por nosotros, y nosotros estaremos tranquilos',
   mottoRef: 'Éxodo 14:14',
   description:

@@ -8,7 +8,7 @@
  * TODO: revisar con asesoría legal conforme a la Ley N.º 787 de Protección de Datos Personales de Nicaragua.
  */
 
-export const LEGAL_UPDATED = '10 de diciembre de 2026';
+export const LEGAL_UPDATED = '17 de diciembre de 2026';
 
 export type LegalBlock =
   | string
