@@ -6,7 +6,7 @@
 --   1. El panel guarda el salmo (referencia, texto, reflexión, fecha y hora de envío).
 --   2. La app registra el «token» de notificaciones del teléfono con register_push_device()
 --      (solo si la persona activa las notificaciones). Nadie puede leer los tokens.
---   3. Cada 10 minutos pg_cron ejecuta send_due_psalms(): si hay un salmo publicado para HOY
+--   3. Cada minuto pg_cron ejecuta send_due_psalms(): si hay un salmo publicado para HOY
 --      (hora de Nicaragua) cuya hora de envío ya pasó y aún no se envió, lo manda con el
 --      servicio de notificaciones de Expo (que entrega por Firebase Cloud Messaging).
 --   4. Los teléfonos que desinstalaron la app («DeviceNotRegistered») se borran solos.
@@ -221,5 +221,5 @@ revoke all on function public.admin_push_device_count() from public, anon;
 grant execute on function public.admin_send_psalm(uuid) to authenticated;
 grant execute on function public.admin_push_device_count() to authenticated;
 
--- Cada 10 minutos (si ya existe la tarea con este nombre, se actualiza).
-select cron.schedule('salmo-del-dia', '*/10 * * * *', $$ select public.send_due_psalms() $$);
+-- Cada minuto (si ya existe la tarea con este nombre, se actualiza).
+select cron.schedule('salmo-del-dia', '* * * * *', $$ select public.send_due_psalms() $$);

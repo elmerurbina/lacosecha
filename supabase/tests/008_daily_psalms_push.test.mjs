@@ -26,13 +26,17 @@ returns bigint language plpgsql as $$ declare i bigint; begin
   insert into net.calls (url, body, headers) values (url, body, headers) returning id into i; return i; end $$;
 create schema cron;
 create table cron.jobs (name text primary key, sched text, cmd text);
+create view cron.job as select name as jobname, sched as schedule, true as active from cron.jobs;
 create function cron.schedule(n text, s text, c text) returns bigint language sql as $$
   insert into cron.jobs values (n, s, c) on conflict (name) do update set sched = excluded.sched, cmd = excluded.cmd returning 1::bigint $$;
 `);
 
 await db.exec(sql);
 await db.exec(sql); // idempotente
-console.log('migración aplicada 2 veces ✓');
+const fix = fs.readFileSync(new URL('../010_psalm_reschedule.sql', import.meta.url), 'utf8');
+await db.exec(fix);
+await db.exec(fix);
+console.log('migraciones aplicadas 2 veces ✓');
 
 const q = async (s, p) => (await db.query(s, p)).rows;
 const tok = (i) => `ExponentPushToken[tok${String(i).padStart(4, '0')}]`;
@@ -114,6 +118,27 @@ assert.equal((await q(`select public.admin_push_device_count()::int n`))[0].n, 2
 await q(`update public.daily_psalms set published = false where id = $1`, [pid]);
 await assert.rejects(q(`select public.admin_send_psalm($1)`, [pid]), /Publica el salmo/);
 console.log('admin_send_psalm y conteo ✓');
+
+// 010: reprogramar un salmo ya enviado
+const rid = (await q(`insert into public.daily_psalms (date, reference, text, reflection, send_time, notified_at, notified_count)
+  values (public.managua_today() - 7, 'Salmo 121:1', 'Alzaré mis ojos a los montes; ¿de dónde vendrá mi socorro?', 'Ayuda de Dios.', '06:00', now(), 1) returning id`))[0].id;
+const mark = async () => (await q(`select notified_at is not null s from public.daily_psalms where id = $1`, [rid]))[0].s;
+await q(`update public.daily_psalms set reflection = 'Texto corregido.', send_time = '06:00', date = date where id = $1`, [rid]);
+assert.equal(await mark(), true, 'editar el texto no reenvía');
+await q(`update public.daily_psalms set send_time = '05:00' where id = $1`, [rid]);
+assert.equal(await mark(), true, 'una hora ya pasada no reenvía');
+await q(`delete from public.daily_psalms where date = public.managua_today()`);
+await q(`update public.daily_psalms set date = public.managua_today(), send_time = '00:00' where id = $1`, [rid]);
+assert.equal(await mark(), false, 'cambiar la fecha lo vuelve a programar');
+assert.equal((await q(`select public.send_due_psalms() n`))[0].n, 1, 'y se envía solo');
+assert.equal(await mark(), true);
+assert.equal((await q(`select public.send_due_psalms() n`))[0].n, 0, 'una sola vez');
+if (nowLocal < '23:59:50') {
+  await q(`update public.daily_psalms set send_time = '23:59:59' where id = $1`, [rid]);
+  assert.equal(await mark(), false, 'una hora futura lo vuelve a programar');
+}
+assert.equal((await q(`select sched from cron.jobs where name = 'salmo-del-dia'`))[0].sched, '* * * * *');
+console.log('reprogramar un salmo enviado ✓');
 
 // Validaciones de la tabla
 await assert.rejects(q(`insert into public.daily_psalms (date, reference, text, reflection) values (public.managua_today(), 'Salmo 1', 'Bienaventurado el varón', 'Reflexión breve')`), /duplicate|unique/);

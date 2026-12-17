@@ -104,7 +104,7 @@ export const RESOURCES: Resource[] = [
       { key: 'reference', label: 'Salmo (cita)', type: 'text', required: true, max: 80, placeholder: 'Salmo 23:1-3',
         help: 'Aparece como título en la app y al inicio de la notificación.' },
       { key: 'date', label: 'Fecha', type: 'date', required: true, help: 'Solo puede haber un salmo por día. Antes de esa fecha no se ve en la app.' },
-      { key: 'send_time', label: 'Hora de la notificación', type: 'time', required: true, help: 'Hora de Nicaragua. Se envía en los 10 minutos siguientes.' },
+      { key: 'send_time', label: 'Hora de la notificación', type: 'time', required: true, help: 'Hora de Nicaragua: revisa si es a. m. o p. m. Se envía sola en uno o dos minutos; si la hora de hoy ya pasó, se envía enseguida. Si cambias la fecha, o pones una hora que aún no llega, se vuelve a enviar.' },
       { key: 'text', label: 'Texto del salmo', type: 'textarea', required: true, max: 3000, full: true,
         placeholder: 'Jehová es mi pastor; nada me faltará…' },
       { key: 'reflection', label: 'Reflexión', type: 'textarea', required: true, max: 4000, full: true },
