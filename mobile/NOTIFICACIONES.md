@@ -21,13 +21,13 @@ Panel (admin.comunidadlacosecha.com)  ──guarda──▶  Supabase: tabla dai
                                                        │
 App (al activar notificaciones) ──token──▶ register_push_device() → tabla push_devices
                                                        │
-pg_cron cada 10 min → send_due_psalms() ──pg_net──▶ Servicio push de Expo ──▶ Firebase Cloud Messaging ──▶ teléfonos
+pg_cron cada minuto → send_due_psalms() ──pg_net──▶ Servicio push de Expo ──▶ Firebase Cloud Messaging ──▶ teléfonos
 ```
 
 - El panel guarda el **salmo** (cita, texto, reflexión), la **fecha** y la **hora de envío** (hora de Nicaragua).
 - La app **no pide permiso al abrirse**: la persona toca «Activar notificaciones» (en Inicio, en la pantalla del salmo
   o en Ajustes). Solo entonces Android pide el permiso y la app registra el token de Expo del teléfono.
-- Cada 10 minutos la base de datos revisa si hay un salmo publicado **para hoy** cuya hora ya llegó y que aún no se
+- Cada minuto la base de datos revisa si hay un salmo publicado **para hoy** cuya hora ya llegó y que aún no se
   envió; si lo hay, lo envía una vez. El botón de campana del panel lo envía en el momento.
 - Al tocar la notificación se abre la pantalla **Salmo del día** con ese salmo. Los salmos con fecha futura no se ven en
   la app hasta su día.
@@ -41,13 +41,14 @@ pg_cron cada 10 min → send_due_psalms() ──pg_net──▶ Servicio push de
 
 1. Entra a **supabase.com → tu proyecto → SQL Editor → New query**.
 2. Si aún no lo hiciste, ejecuta antes `supabase/006_sermon_audio_youtube.sql` y `supabase/007_contact_update.sql`.
+   Después del 008 ejecuta también `supabase/010_psalm_reschedule.sql` (reprogramar un salmo ya enviado y envío cada minuto).
    Después de esos, ejecuta siempre `supabase/009_contact_email.sql` (correo de contacto actual; el 007 pone el anterior).
 3. Copia todo el contenido de **`supabase/008_daily_psalms_push.sql`**, pégalo y pulsa **Run**.
    Se puede ejecutar varias veces sin problema.
 4. Comprueba que quedó bien ejecutando:
 
    ```sql
-   select jobname, schedule from cron.job where jobname = 'salmo-del-dia';   -- debe salir */10 * * * *
+   select jobname, schedule from cron.job where jobname = 'salmo-del-dia';   -- debe salir * * * * *
    select count(*) from public.daily_psalms;                                 -- 0 (aún no hay salmos)
    ```
 
@@ -146,7 +147,7 @@ despliega). Después entra a **admin.comunidadlacosecha.com**: en el menú later
 2. Completa:
    - **Salmo (cita)**: `Salmo 23:1-3` (es el título en la app y el inicio de la notificación).
    - **Fecha**: el día en que se mostrará. Solo puede haber un salmo por día.
-   - **Hora de la notificación**: hora de Nicaragua (por defecto 6:00 AM). Llega en los 10 minutos siguientes.
+   - **Hora de la notificación**: hora de Nicaragua (por defecto 6:00 AM). Llega en uno o dos minutos. Revisa si es a. m. o p. m.
    - **Texto del salmo** y **Reflexión**.
    - **Enviar notificación…** (marcado) y **Publicado** (marcado).
 3. **Guardar**. Puedes dejar programados los salmos de toda la semana o del mes.
@@ -155,8 +156,8 @@ despliega). Después entra a **admin.comunidadlacosecha.com**: en el menú later
 5. El botón de **campana** 🔔 de cada fila envía la notificación **en ese momento** a todos los teléfonos (pide
    confirmación y dice a cuántos teléfonos llegará). Úsalo con cuidado para no enviar dos veces.
 
-> Si guardas un salmo para **hoy** con una hora que ya pasó, se envía en los próximos 10 minutos.
-> Si editas un salmo que ya se envió, la notificación no se repite (usa la campana si de verdad quieres reenviarlo).
+> Si guardas un salmo para **hoy** con una hora que ya pasó, se envía en uno o dos minutos.
+> Si editas un salmo que ya se envió, la notificación no se repite, salvo que cambies la fecha o pongas una hora que aún no llega (usa la campana si de verdad quieres reenviarlo).
 
 ---
 
@@ -177,7 +178,7 @@ despliega). Después entra a **admin.comunidadlacosecha.com**: en el menú later
    ```
 
 4. En el panel crea un salmo con la **fecha de hoy** y una **hora que ya pasó** (o pulsa la campana).
-5. En menos de 10 minutos llega la notificación **«Salmo del día»**. Tócala: se abre la pantalla del salmo.
+5. En uno o dos minutos llega la notificación **«Salmo del día»**. Tócala: se abre la pantalla del salmo.
 6. Prueba también: Ajustes → apagar **Salmo del día** (la fila desaparece de `push_devices`) y volver a encenderlo.
 7. Si no llega, revisa la respuesta de Expo:
 
@@ -271,7 +272,7 @@ Firebase Cloud Messaging.
 
 | Archivo | Qué hace |
 |---|---|
-| `supabase/008_daily_psalms_push.sql` | Tablas, permisos (RLS), registro de tokens, envío por lotes y tarea cada 10 min. |
+| `supabase/008_daily_psalms_push.sql` | Tablas, permisos (RLS), registro de tokens, envío por lotes y tarea cada minuto. |
 | `supabase/tests/008_daily_psalms_push.test.mjs` | Prueba del SQL (`npm run test:sql`). |
 | `src/admin/resources.ts`, `src/admin/psalms.ts` | Sección «Salmo del día» del panel y botón de envío. |
 | `mobile/src/lib/notifications.ts` | Permiso, canal de Android, token y registro en Supabase. |
