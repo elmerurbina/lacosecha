@@ -35,6 +35,7 @@ Sin variables de entorno el sitio usa los datos de `src/data/seed.ts` y el panel
    - `supabase/008_daily_psalms_push.sql` — Salmo del día y notificaciones push de la app (requiere **pg_net**; ver `mobile/NOTIFICACIONES.md`). Prueba local: `npm run test:sql`
    - `supabase/009_contact_email.sql` — correo de contacto actual (reemplaza el del 007)
    - `supabase/010_psalm_reschedule.sql` — reprogramar un salmo ya enviado lo vuelve a enviar; revisión cada minuto
+   - `supabase/011_event_announcement_media.sql` — varias imágenes en eventos y anuncios; videos MP4 y de YouTube en eventos. **Ejecutar antes de publicar el panel**
    Requiere las extensiones **pg_cron** y **pg_net** (Database → Extensions).
 3. Crea las cuentas de administración en Authentication → Users → *Add user*
    (no hay registro público) y autorízalas:
@@ -54,6 +55,12 @@ Sin variables de entorno el sitio usa los datos de `src/data/seed.ts` y el panel
 - `vercel.json` — subdominio `admin.` → `/admin`, y `noindex` para el panel.
 
 Para agregar un nuevo módulo administrable basta con crear su tabla (con RLS) y añadir un objeto en `src/admin/resources.ts`.
+
+## App para Android en la portada
+
+El botón «Descargar app» entrega `public/descargas/la-cosecha.apk`; versión, tamaño y huella salen de
+`src/data/app-release.json`. Para poner una versión nueva: `npm run build:web-apk` en `mobile/`, descargar el APK de EAS y
+`npm run apk -- "C:/ruta/archivo.apk"` aquí. Detalles en `mobile/README.md` → «APK del sitio web».
 
 ## Seguridad
 

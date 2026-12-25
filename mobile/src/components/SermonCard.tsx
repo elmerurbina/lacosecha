@@ -9,21 +9,21 @@
  * Todo se pausa al cambiar de pestaña o salir de la app (`active`, ver hooks/useMediaActive).
  */
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useMediaActive } from '../hooks/useMediaActive';
-import { SITE_URL } from '../lib/config';
 import { facebookEmbedSrc, isFacebookHost, parseFacebookUrl, resolveFacebookUrl } from '../lib/facebook';
 import { openLink } from '../lib/links';
 import { colors, fonts, radius } from '../lib/theme';
 import type { Sermon } from '../lib/types';
 import { formatDate } from '../lib/utils';
-import { isYouTubeHost, parseYouTubeUrl, youtubeEmbedSrc, youtubeThumb, youtubeWatchUrl, type YouTubeLink } from '../lib/youtube';
+import { parseYouTubeUrl, youtubeThumb, youtubeWatchUrl, type YouTubeLink } from '../lib/youtube';
 import { AudioPlayer } from './AudioPlayer';
 import { Icon } from './Icon';
 import { SmartImage } from './SmartImage';
 import { Body, Card } from './ui';
+import { YT_PAUSE, YouTubePlayer, allowedInYouTube, youtubeHtml } from './YouTubePlayer';
 
 export function SermonCard({ sermon: s, active = true }: { sermon?: Sermon; active?: boolean }) {
   const yt = parseYouTubeUrl(s?.youtubeUrl);
@@ -88,7 +88,7 @@ function Description({ text }: { text: string }) {
   );
 }
 
-function PlayButton({ label, onPress }: { label: string; onPress: () => void }) {
+export function PlayButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={styles.playWrap} accessibilityRole="button" accessibilityLabel={label}>
       <View style={styles.play}><Icon name="play" size={28} color={colors.onGold} /></View>
@@ -195,61 +195,9 @@ function FacebookFacade({ sermon: s, live }: { sermon: Sermon; live: boolean }) 
 
 /* ---------- YouTube ---------- */
 
-const escapeAttr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-
-/** YouTube exige un iframe con «Referer» (error 153 sin él): página mínima servida con baseUrl del sitio. */
-export function youtubeHtml(src: string, title: string) {
-  return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%}</style></head>
-<body><iframe src="${escapeAttr(src)}" title="${escapeAttr(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></body></html>`;
-}
-
-/** La página contenedora y el reproductor; cualquier otro enlace (logo, «Ver en YouTube») se abre fuera. */
-const allowedInYouTube = (url: string) => {
-  if (url === 'about:blank' || url === SITE_URL || url === `${SITE_URL}/`) return true;
-  const m = url.match(/^https:\/\/([^/?#:]+)(\/[^?#]*)?/i);
-  return !!m && isYouTubeHost(m[1]) && /^\/embed\//.test(m[2] ?? '');
-};
-
-/** Pausa el video mediante la API de mensajes del reproductor (enablejsapi=1); conserva la posición. */
-const YT_PAUSE = `(function(){var f=document.querySelector('iframe');if(f&&f.contentWindow){f.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'*');}})();true;`;
-
 function YouTubeFacade({ link, sermon: s, live }: { link: YouTubeLink; sermon: Sermon; live: boolean }) {
   const [playing, setPlaying] = useState(false);
-  const web = useRef<ComponentRef<typeof WebView>>(null);
-  useEffect(() => { if (!live) web.current?.injectJavaScript(YT_PAUSE); }, [live]);
-  if (playing) {
-    return (
-      <View style={styles.video}>
-        <WebView
-          ref={web}
-          source={{ html: youtubeHtml(`${youtubeEmbedSrc(link)}&enablejsapi=1&origin=${encodeURIComponent(SITE_URL)}`, s.title), baseUrl: `${SITE_URL}/` }}
-          style={{ flex: 1, backgroundColor: '#000' }}
-          allowsFullscreenVideo
-          allowsInlineMediaPlayback
-          mediaPlaybackRequiresUserAction={false}
-          originWhitelist={['https://*', 'about:*']}
-          onShouldStartLoadWithRequest={(req) => {
-            if (allowedInYouTube(req.url)) return true;
-            if (req.url.startsWith('https://')) void openLink(req.url, 'youtube', '/app/predicas');
-            return false;
-          }}
-          setSupportMultipleWindows
-          onOpenWindow={(e) => {
-            const target = e.nativeEvent.targetUrl;
-            if (target?.startsWith('https://')) void openLink(target, 'youtube', '/app/predicas');
-          }}
-          javaScriptCanOpenWindowsAutomatically={false}
-          allowFileAccess={false}
-          mixedContentMode="never"
-          geolocationEnabled={false}
-          accessibilityLabel={`Video de YouTube: ${s.title}`}
-          testID="youtube-player"
-        />
-      </View>
-    );
-  }
+  if (playing) return <YouTubePlayer link={link} title={s.title} live={live} path="/app/predicas" />;
   return (
     <View>
       <SmartImage src={s.cover ?? youtubeThumb(link)} alt={s.title} label={s.title} />

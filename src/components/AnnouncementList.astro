@@ -1,8 +1,9 @@
 ---
 import Icon from './Icon.astro';
-import SmartImage from './SmartImage.astro';
+import MediaGallery from './MediaGallery.astro';
 import type { Announcement } from '../lib/types';
 import { formatDate } from '../lib/utils';
+import { mediaOf } from '../lib/media';
 
 interface Props { items: Announcement[]; limit?: number }
 const { items, limit } = Astro.props;
@@ -16,7 +17,7 @@ const list = [...items]
   <div class="ann-list">
     {list.map((a, i) => (
       <article class:list={['card ann', { 'ann--featured': a.featured }]} data-reveal style={`--delay: ${i * 80}ms`}>
-        {a.image && <SmartImage src={a.image} alt={a.title} ratio="16 / 9" />}
+        {mediaOf(a).length > 0 && <MediaGallery item={a} title={a.title} />}
         <div class="ann__body">
           <div class="ann__meta">
             <Icon name="megaphone" size={16} />

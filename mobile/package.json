@@ -1,6 +1,6 @@
 {
   "name": "la-cosecha-app",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/manrope": "^0.4.3",
@@ -51,6 +51,7 @@
     "doctor": "expo-doctor",
     "build:android": "npx eas-cli@latest build --platform android --profile production",
     "build:preview": "npx eas-cli@latest build --platform android --profile preview",
+    "build:web-apk": "npx eas-cli@latest build --platform android --profile web",
     "submit:android": "npx eas-cli@latest submit --platform android --profile production"
   },
   "private": true,

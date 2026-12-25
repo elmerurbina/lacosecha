@@ -61,7 +61,8 @@ En todas las pantallas se puede **deslizar hacia abajo para actualizar** el cont
 - Interruptor para **mostrar u ocultar los cultos semanales** dentro del calendario.
 - Al tocar un día se ven sus actividades; los eventos especiales tienen **«Agregar a Google Calendar»**.
 - Mensaje claro cuando un período no tiene eventos.
-- **Comunicados** (anuncios), con los destacados primero.
+- **Comunicados** (anuncios), con los destacados primero y una o varias imágenes.
+- Los eventos pueden tener varias fotos, videos MP4 y videos de YouTube, que se ven dentro de la app.
 - **Galería** de fotografías con «Ver más» y **visor a pantalla completa** (deslizar entre fotos).
 
 ### Prédicas

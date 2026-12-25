@@ -3,7 +3,7 @@
     "name": "La Cosecha",
     "slug": "la-cosecha",
     "description": "App oficial de la Comunidad Evangélica La Cosecha (Juigalpa, Chontales, Nicaragua): horarios, eventos, prédicas, salmo del día, ministerios, células y peticiones de oración.",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "lacosecha",

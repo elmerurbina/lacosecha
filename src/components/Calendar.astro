@@ -6,10 +6,15 @@
  */
 import Icon from './Icon.astro';
 import type { ChurchEvent, Schedule } from '../lib/types';
+import { mediaOf } from '../lib/media';
 
 interface Props { events: ChurchEvent[]; schedules: Schedule[] }
 const { events, schedules } = Astro.props;
-const payload = JSON.stringify({ events, schedules });
+// Solo lo que usa el calendario; la galería ya resuelta (también para registros con una sola imagen).
+const payload = JSON.stringify({
+  events: events.map((e) => ({ id: e.id, title: e.title, description: e.description, date: e.date, time: e.time, location: e.location, media: mediaOf(e) })),
+  schedules,
+});
 ---
 <div class="cal" data-calendar data-payload={payload}>
   <div class="cal__toolbar">
@@ -44,7 +49,11 @@ const payload = JSON.stringify({ events, schedules });
 </div>
 
 <script>
-  type Ev = { id: string; title: string; description?: string; date: string; time?: string; location?: string; recurring?: boolean };
+  import { openLightbox } from '../lib/lightbox';
+  import { stillOf } from '../lib/media';
+  import type { MediaItem } from '../lib/types';
+
+  type Ev = { media?: MediaItem[]; id: string; title: string; description?: string; date: string; time?: string; location?: string; recurring?: boolean };
   type Sch = { id: string; title: string; day: number; time: string; description?: string };
 
   const DAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
@@ -91,6 +100,15 @@ const payload = JSON.stringify({ events, schedules });
       return list.sort((a, b) => (a.time ?? '').localeCompare(b.time ?? ''));
     };
 
+    // Miniaturas del evento: abren el visor (fotos, MP4 y YouTube embebido).
+    const mediaThumbs = (e: Ev) => !e.media?.length ? '' : `<div class="cal-ev__media">${e.media.map((m, i) => {
+      const still = stillOf(m);
+      const kind = m.type === 'image' ? 'foto' : 'video';
+      return `<button type="button" data-media-event="${esc(e.id)}" data-media-index="${i}" aria-label="Abrir ${kind} ${i + 1} de ${e.media!.length}: ${esc(e.title)}">${
+        still ? `<img src="${esc(still)}" alt="" loading="lazy" decoding="async" />` : `<video src="${esc(m.url)}#t=0.5" muted playsinline preload="metadata" tabindex="-1"></video>`
+      }${m.type === 'image' ? '' : '<span class="cal-ev__play" aria-hidden="true">▶</span>'}</button>`;
+    }).join('')}</div>`;
+
     const eventItem = (e: Ev) => `
       <li class="cal-ev ${e.recurring ? 'is-recurring' : ''}">
         <span class="cal-ev__time">${e.time ? fmtTime(e.time) : 'Todo el día'}</span>
@@ -98,6 +116,7 @@ const payload = JSON.stringify({ events, schedules });
           <strong>${esc(e.title)}</strong>
           ${e.description ? `<p>${esc(e.description)}</p>` : ''}
           ${e.location ? `<p class="cal-ev__loc">📍 ${esc(e.location)}</p>` : ''}
+          ${mediaThumbs(e)}
           ${e.recurring ? '<span class="cal-ev__tag">Semanal</span>' : ''}
         </div>
       </li>`;
@@ -185,6 +204,12 @@ const payload = JSON.stringify({ events, schedules });
     dateInput.addEventListener('change', () => { if (dateInput.value) { cursor = parse(dateInput.value); view = 'day'; render(); } });
     recurringToggle.addEventListener('change', render);
     body.addEventListener('click', (e) => {
+      const m = (e.target as HTMLElement).closest<HTMLElement>('[data-media-event]');
+      if (m) {
+        const ev = events.find((x) => x.id === m.dataset.mediaEvent);
+        if (ev?.media) openLightbox(ev.media, Number(m.dataset.mediaIndex), ev.title);
+        return;
+      }
       const target = (e.target as HTMLElement).closest<HTMLElement>('[data-goto]');
       if (target) { cursor = parse(target.dataset.goto!); view = 'day'; render(); }
     });
@@ -237,6 +262,18 @@ const payload = JSON.stringify({ events, schedules });
   .cal__switch input:checked + .cal__switch-ui { background: var(--gold-soft); border-color: var(--gold); }
   .cal__switch input:checked + .cal__switch-ui::after { transform: translateX(16px); background: var(--gold); }
   .cal__switch input:focus-visible + .cal__switch-ui { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+
+  .cal :global(.cal-ev__media) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .cal :global(.cal-ev__media button) {
+    position: relative; width: 112px; max-width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 1px solid var(--line); border-radius: 8px;
+    overflow: hidden; background: var(--surface); cursor: pointer;
+  }
+  .cal :global(.cal-ev__media button:hover) { border-color: var(--gold); }
+  .cal :global(.cal-ev__media img), .cal :global(.cal-ev__media video) { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .cal :global(.cal-ev__play) {
+    position: absolute; inset: 0; margin: auto; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(10, 10, 10, 0.75); color: var(--gold-light); font-size: 0.8rem; padding-left: 2px;
+  }
 
   .cal__body { animation: cal-fade 0.35s var(--ease); }
   @keyframes cal-fade { from { opacity: 0.4; } to { opacity: 1; } }

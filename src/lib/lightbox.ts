@@ -2,7 +2,10 @@
  * Visor de fotos y videos a pantalla completa (se crea una sola vez por página).
  * Se construye con APIs del DOM (sin innerHTML con datos). Teclado: ← → Esc. Táctil: deslizar.
  */
-export type LightboxItem = { url: string; type: 'image' | 'video' };
+import type { MediaItem } from './types';
+import { parseYouTubeUrl, youtubeEmbedSrc } from './youtube';
+
+export type LightboxItem = MediaItem;
 
 let dlg: HTMLDialogElement | null = null;
 let stage: HTMLElement;
@@ -66,7 +69,14 @@ function build() {
 function render() {
   const it = items[index];
   let media: HTMLElement;
-  if (it.type === 'video') {
+  const yt = it.type === 'youtube' ? parseYouTubeUrl(it.url) : null;
+  if (yt) {
+    const f = document.createElement('iframe');
+    f.src = youtubeEmbedSrc(yt); f.title = `${title} — video de YouTube`;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; web-share'; f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    media = f;
+  } else if (it.type === 'video') {
     const v = document.createElement('video');
     v.src = it.url; v.controls = true; v.autoplay = true; v.playsInline = true; v.preload = 'metadata';
     media = v;

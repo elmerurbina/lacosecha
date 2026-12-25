@@ -7,20 +7,17 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { LayoutAnimation, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { HIT, colors, fonts, radius } from '../lib/theme';
-import type { MediaItem, Ministry } from '../lib/types';
+import type { Ministry } from '../lib/types';
+import { mediaOf } from '../lib/media';
 import { Icon, ministryIcon } from './Icon';
 import { MediaViewer } from './MediaViewer';
 import { SmartImage } from './SmartImage';
 import { Body, Card } from './ui';
 
-export function ministryMedia(m: Ministry): MediaItem[] {
-  return m.media?.length ? m.media : m.image ? [{ url: m.image, type: 'image' }] : [];
-}
-
 export function MinistryCard({ ministry: m, defaultOpen = false }: { ministry: Ministry; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const [viewer, setViewer] = useState<number | null>(null);
-  const media = ministryMedia(m);
+  const media = mediaOf(m);
   const cover = media.find((x) => x.url === m.cover) ?? media[0] ?? null;
   const photos = media.filter((x) => x.type === 'image').length;
   const videos = media.length - photos;
@@ -110,12 +107,12 @@ export function MinistryCard({ ministry: m, defaultOpen = false }: { ministry: M
 }
 
 /** Video de portada: silenciado y en bucle, como en la web. */
-function CoverVideo({ url, name }: { url: string; name: string }) {
+export function CoverVideo({ url, name, ratio = 16 / 10 }: { url: string; name: string; ratio?: number }) {
   const player = useVideoPlayer(url, (p) => { p.muted = true; p.loop = true; p.play(); });
   return (
     <VideoView
       player={player}
-      style={{ width: '100%', aspectRatio: 16 / 10, backgroundColor: colors.surface3 }}
+      style={{ width: '100%', aspectRatio: ratio, backgroundColor: colors.surface3 }}
       nativeControls={false}
       contentFit="cover"
       surfaceType="textureView"

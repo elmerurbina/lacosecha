@@ -348,9 +348,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Galería de fotos y videos con portada */
 .gal { display: grid; gap: 12px; padding: 14px; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface); }
-.gal__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.gal__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; position: relative; }
+.gal__bar input.sr-only { width: 1px; padding: 0; }
 .gal__bar label { cursor: pointer; }
 .gal__bar input:focus-visible + label, .gal__bar label:focus-within { outline: 2px solid var(--gold-light); }
+.gal__yt { display: grid; gap: 6px; }
+.gal__yt label { font-size: 0.84rem; font-weight: 700; }
+.gal__yt-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.gal__yt-row input { flex: 1 1 260px; min-width: 0; }
 .gal__count { font-size: 0.8rem; color: var(--muted); }
 .gal__status { margin: 0; font-size: 0.84rem; color: var(--gold-light); }
 .gal__status:empty { display: none; }

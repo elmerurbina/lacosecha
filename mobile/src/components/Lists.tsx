@@ -3,10 +3,12 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { gcalEventLink } from '../lib/calendar';
 import { openLink } from '../lib/links';
+import { mediaOf } from '../lib/media';
 import { colors, fonts, radius } from '../lib/theme';
 import type { Announcement, ChurchEvent, GalleryItem, SiteInfo } from '../lib/types';
 import { formatDate, formatTime, links, socialHandle } from '../lib/utils';
 import { Icon, type IoniconName } from './Icon';
+import { MediaGallery } from './MediaGallery';
 import { MediaViewer } from './MediaViewer';
 import { SmartImage } from './SmartImage';
 import { Body, Button, Card, Empty } from './ui';
@@ -22,7 +24,7 @@ export function AnnouncementList({ items, limit }: { items: Announcement[]; limi
     <View style={{ gap: 12 }}>
       {list.map((a) => (
         <Card key={a.id} featured={a.featured}>
-          {a.image ? <SmartImage src={a.image} alt={a.title} /> : null}
+          {mediaOf(a).length ? <MediaGallery item={a} title={a.title} /> : null}
           <View style={styles.pad}>
             <View style={styles.meta}>
               <Icon name="megaphone" size={16} />
@@ -74,7 +76,7 @@ export function Gallery({ items, initial = 6 }: { items: GalleryItem[]; initial?
 export function EventCard({ e }: { e: ChurchEvent }) {
   return (
     <Card>
-      <SmartImage src={e.image} alt={e.title} label={e.title} />
+      <MediaGallery item={e} title={e.title} />
       <View style={styles.pad}>
         <View style={styles.meta}>
           <Icon name="calendar" size={16} />

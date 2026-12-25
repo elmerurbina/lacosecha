@@ -92,7 +92,7 @@ export function privacySections(o: Org): LegalSection[] {
     {
       title: 'Contenido de otras empresas',
       blocks: [
-        'Algunos contenidos los muestran otras empresas y solo se cargan cuando tú los abres o reproduces: mapas de Google Maps, videos de YouTube (en su modo de privacidad mejorada) y videos de Facebook. Las portadas de los videos de YouTube se descargan de los servidores de Google al mostrar la lista de prédicas. En esos casos, Google o Meta pueden recibir tu dirección IP y datos de tu navegador conforme a sus propias políticas:',
+        'Algunos contenidos los muestran otras empresas y solo se cargan cuando tú los abres o reproduces: mapas de Google Maps, videos de YouTube (en su modo de privacidad mejorada) y videos de Facebook. Las portadas de los videos de YouTube se descargan de los servidores de Google al mostrar las prédicas y los eventos. En esos casos, Google o Meta pueden recibir tu dirección IP y datos de tu navegador conforme a sus propias políticas:',
         {
           links: [
             { label: 'Política de privacidad de Google', url: 'https://policies.google.com/privacy' },

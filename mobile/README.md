@@ -33,6 +33,7 @@ npm run typecheck       # TypeScript estricto
 npx eslint .            # lint (eslint-config-expo)
 npm run doctor          # expo-doctor: dependencias y configuración
 npm run build:preview   # APK de prueba en EAS (instalable directo)
+npm run build:web-apk   # APK firmado para el botón «Descargar app» del sitio
 npm run build:android   # AAB de producción en EAS (para Google Play)
 npm run submit:android  # sube el último AAB a Google Play (pista interna, borrador)
 ```
@@ -45,7 +46,7 @@ npm run submit:android  # sube el último AAB a Google Play (pista interna, borr
 ```
 mobile/
 ├── app.json                 Configuración de Expo (paquete, permisos, íconos, plugins, Supabase)
-├── eas.json                 Perfiles de compilación/envío (development, preview, production)
+├── eas.json                 Perfiles de compilación/envío (development, preview, web, production)
 ├── assets/                  Ícono, ícono adaptativo (frente, fondo, monocromo) y splash
 ├── store/                   Ícono 512×512 y gráfico de funciones 1024×500 para Google Play
 ├── src/
@@ -219,6 +220,21 @@ todo lo que va en el APK/AAB es público. Los permisos reales los imponen las po
 - Cambios de **código**: subir `version` en `app.json` (ej. `1.0.1`), `npm run build:android`, `npm run submit:android`.
   El `versionCode` lo incrementa EAS.
 
+### APK del sitio web
+
+La portada del sitio ofrece la app con el botón «Descargar app». Para actualizarla:
+
+1. Sube `version` en `app.json` y `package.json`.
+2. `npm run build:web-apk` (perfil `web`: solo procesadores ARM y bibliotecas comprimidas, para que pese menos; el
+   `versionCode` aumenta solo).
+3. Descarga el APK que muestra EAS y, en la raíz del repositorio, ejecuta `npm run apk -- "C:/ruta/archivo.apk"`.
+4. Publica el sitio (commit y push).
+
+> **Dos firmas distintas.** El APK del sitio va firmado con la clave de EAS y las instalaciones de Google Play, con la de
+> Google (Play App Signing). Android no permite actualizar una con la otra: para cambiar de una a otra hay que desinstalar
+> primero. La app instalada desde el sitio **no se actualiza sola**: hay que descargar el APK nuevo, que se instala encima.
+> Usa siempre el perfil `web` (misma clave); un APK firmado con otra clave no se podría instalar sobre el anterior.
+
 ### Verificación realizada (v1.0.0)
 
 - `npm test` (240 pruebas), `npm run typecheck`, `npx eslint .`, `npm run doctor` (20/20): OK.
@@ -273,6 +289,7 @@ El proyecto generado firma con la clave de *debug*; para Play hay que configurar
 `npm test` ejecuta 284 pruebas con **jest-expo** y **@testing-library/react-native**:
 
 - `utils-test.ts` — formatos de fecha/hora, hora de Nicaragua (UTC-6), enlaces de WhatsApp/Maps, coordenadas, configuración.
+- `media-test.tsx` — galería de eventos y anuncios: varias fotos, MP4 y YouTube embebido.
 - `calendar-test.ts` — próxima reunión y enlaces de Google Calendar, cuadrícula mensual/semanal, próximos eventos, agrupación de prédicas.
 - `facebook-test.ts` — análisis de enlaces de Facebook, resolución de «Compartir», listas blancas de los WebViews.
 - `prayer-test.ts` — validación, cuerpo enviado a Supabase, antispam, límite local y errores del servidor.

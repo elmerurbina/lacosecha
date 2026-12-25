@@ -1,0 +1,63 @@
+---
+/**
+ * Descarga de la app para Android (APK alojado en public/descargas/).
+ * Versión, tamaño y huella salen de src/data/app-release.json: actualizar ese archivo con cada APK nuevo
+ * (ver mobile/README.md → «APK del sitio web»).
+ */
+import Icon from './Icon.astro';
+import app from '../data/app-release.json';
+
+const steps = [
+  { title: 'Descarga', text: 'Toca «Descargar app» desde tu teléfono Android.' },
+  { title: 'Permite la instalación', text: 'Abre el archivo descargado. Si Android lo pide, activa «Permitir de esta fuente» para tu navegador.' },
+  { title: 'Instala y abre', text: 'Toca «Instalar» y luego «Abrir». Activa las notificaciones para recibir el Salmo del día.' },
+];
+---
+<section class="section app" id="app" aria-labelledby="app-title">
+  <div class="container app__grid">
+    <div data-reveal="left">
+      <p class="eyebrow">App para Android</p>
+      <h2 id="app-title">Lleva La Cosecha en tu teléfono</h2>
+      <p class="lead">Horarios, eventos, prédicas, peticiones de oración y el Salmo del día, siempre a la mano.</p>
+      <a href={app.url} download={app.fileName} class="btn btn--gold" data-app-download data-astro-prefetch="false" data-track="apk">
+        <Icon name="download" /> Descargar app
+      </a>
+      <p class="app__meta">Versión {app.version} · {app.sizeMB} MB · Android {app.minAndroid} o superior</p>
+      <ol class="app__steps">
+        {steps.map((s, i) => (
+          <li><span class="app__num" aria-hidden="true">{i + 1}</span><div><strong>{s.title}</strong><p>{s.text}</p></div></li>
+        ))}
+      </ol>
+      <p class="app__note"><Icon name="info" size={18} /> <span>Es la app oficial de nuestra iglesia: descárgala solo desde este sitio. Por ahora no está disponible para iPhone.</span></p>
+    </div>
+    <div class="app__phone" data-reveal="right">
+      <img src="/images/app/inicio.webp" width="540" height="1200" alt="Pantalla de inicio de la app de La Cosecha" loading="lazy" decoding="async" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .app__grid { display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 900px) { .app__grid { grid-template-columns: 1.2fr 0.8fr; gap: 72px; } }
+  .app__meta { margin: 14px 0 0; font-size: 0.86rem; color: var(--muted); }
+  .app__steps { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 18px; }
+  .app__steps li { display: flex; gap: 14px; }
+  .app__steps strong { color: var(--white); }
+  .app__steps p { margin: 2px 0 0; color: var(--muted); font-size: 0.95rem; }
+  .app__num { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--gold-soft); color: var(--gold); font-weight: 800; border: 1px solid var(--line-gold); }
+  .app__note { display: flex; gap: 10px; margin: 26px 0 0; font-size: 0.88rem; color: var(--muted); }
+  .app__note :global(svg) { color: var(--gold); flex: none; margin-top: 2px; }
+  .app__phone { justify-self: center; width: min(270px, 70vw); border-radius: 34px; padding: 8px; background: var(--surface-3); border: 1px solid var(--line-gold); box-shadow: var(--shadow); }
+  .app__phone img { display: block; width: 100%; height: auto; border-radius: 27px; }
+</style>
+
+<script>
+  // Desde la portada: la descarga empieza y la página baja a los pasos de instalación.
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLAnchorElement>('.hero [data-app-download]').forEach((a) => {
+      if (a.dataset.bound) return;
+      a.dataset.bound = '1';
+      a.addEventListener('click', () => setTimeout(() => document.getElementById('app')?.scrollIntoView(), 250));
+    });
+  });
+</script>

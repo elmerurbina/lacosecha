@@ -5,6 +5,7 @@ import SmartImage from './SmartImage.astro';
 import HeroScene from './HeroScene.astro';
 import type { SiteInfo } from '../lib/types';
 import { links } from '../lib/utils';
+import app from '../data/app-release.json';
 
 interface Props { site: SiteInfo }
 const { site } = Astro.props;
@@ -36,6 +37,7 @@ const l = links(site);
       <a href="/horarios" class="btn btn--gold"><Icon name="clock" /> Horarios de culto</a>
       <a href={l.directions} class="btn btn--ghost" target="_blank" rel="noopener" data-track="maps"><Icon name="pin" /> Cómo llegar</a>
       <a href={l.whatsapp} class="btn btn--ghost" target="_blank" rel="noopener" data-track="whatsapp"><Icon name="whatsapp" /> WhatsApp</a>
+      <a href={app.url} download={app.fileName} class="btn btn--ghost" data-app-download data-astro-prefetch="false" data-track="apk"><Icon name="download" /> Descargar app</a>
     </div>
   </div>
 

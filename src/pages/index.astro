@@ -9,6 +9,8 @@ import WeekCalendar from '../components/WeekCalendar.astro';
 import MinistryCard from '../components/MinistryCard.astro';
 import AnnouncementList from '../components/AnnouncementList.astro';
 import Gallery from '../components/Gallery.astro';
+import MediaGallery from '../components/MediaGallery.astro';
+import AppDownload from '../components/AppDownload.astro';
 import HeroScene from '../components/HeroScene.astro';
 import {
   getSiteInfo, getSchedules, getMinistries, getAnnouncements, getGallery, getEvents, getPrayerNote,
@@ -108,7 +110,7 @@ const quick = [
         <div class="grid grid--3">
           {upcoming.map((e, i) => (
             <article class="card event" data-reveal style={`--delay: ${i * 80}ms`}>
-              <SmartImage src={e.image} alt={e.title} ratio="16 / 9" />
+              <MediaGallery item={e} title={e.title} />
               <div class="event__body">
                 <p class="event__date"><Icon name="calendar" size={16} /> {formatDate(e.date)}{e.time && ` · ${formatTime(e.time)}`}</p>
                 <h3>{e.title}</h3>
@@ -158,6 +160,9 @@ const quick = [
       <Gallery items={gallery} initial={6} />
     </div>
   </section>
+
+  <!-- App para Android -->
+  <AppDownload />
 
   <!-- CTA oración -->
   <section class="section cta-band">

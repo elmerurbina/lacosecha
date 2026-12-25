@@ -6,6 +6,8 @@ import { h, icon, toast } from './dom';
 import { sb, friendlyError } from './sb';
 import { parseFacebookUrl, facebookEmbedSrc, type FacebookLink } from '../lib/facebook';
 import { parseYouTubeUrl, youtubeEmbedSrc, youtubeWatchUrl } from '../lib/youtube';
+import { isVideo, stillOf } from '../lib/media';
+import type { MediaItem } from '../lib/types';
 import { uploadMedia, removeMedia, type MediaKind } from './upload';
 import type { Field } from './resources';
 
@@ -531,7 +533,7 @@ function facebookField(field: Field, initial: string | null, id: string, err: HT
 }
 
 /* ---------- Galería: varias fotos y videos con portada elegible ---------- */
-export type MediaEntry = { url: string; type: 'image' | 'video' };
+export type MediaEntry = MediaItem;
 export type GalleryValue = { media: MediaEntry[]; cover: string | null };
 
 const MAX_GALLERY = 30;
@@ -546,8 +548,8 @@ function galleryField(field: Field, initial: GalleryValue | null, id: string, er
 
   const grid = h('ul', { class: 'gal__grid', role: 'list' });
   const status = h('p', { class: 'gal__status', role: 'status', 'aria-live': 'polite' });
-  const input = h('input', { id, type: 'file', class: 'sr-only', multiple: true, accept: 'image/jpeg,image/png,image/webp,image/avif,video/mp4' });
-  const pick = h('label', { for: id, class: 'abtn abtn--primary abtn--sm' }, icon('upload', 16), 'Agregar fotos o videos');
+  const input = h('input', { id, type: 'file', class: 'sr-only', multiple: true, accept: `image/jpeg,image/png,image/webp,image/avif${field.photosOnly ? '' : ',video/mp4'}` });
+  const pick = h('label', { for: id, class: 'abtn abtn--primary abtn--sm' }, icon('upload', 16), field.photosOnly ? 'Agregar fotos' : 'Agregar fotos o videos');
   const count = h('span', { class: 'gal__count' });
 
   const firstImage = () => items.find((m) => m.type === 'image')?.url ?? null;
@@ -565,19 +567,19 @@ function galleryField(field: Field, initial: GalleryValue | null, id: string, er
     const cov = effectiveCover();
     grid.replaceChildren(...items.map((m, i) => {
       const isCover = m.url === cov;
-      const kindLabel = m.type === 'video' ? 'Video' : 'Foto';
+      const kindLabel = m.type === 'youtube' ? 'YouTube' : m.type === 'video' ? 'Video' : 'Foto';
       const thumb = m.type === 'video'
         ? h('video', { src: `${m.url}#t=0.5`, muted: true, preload: 'metadata', playsInline: true })
-        : h('img', { src: m.url, alt: '', loading: 'lazy' });
+        : h('img', { src: stillOf(m) ?? '', alt: '', loading: 'lazy' });
       return h('li', { class: `gal__item ${isCover ? 'is-cover' : ''}` },
         h('div', { class: 'gal__thumb' }, thumb,
-          h('span', { class: 'gal__kind' }, icon(m.type === 'video' ? 'play' : 'image', 13), kindLabel),
+          h('span', { class: 'gal__kind' }, icon(isVideo(m) ? 'play' : 'image', 13), kindLabel),
           isCover ? h('span', { class: 'gal__badge' }, icon('star', 13), 'Portada') : null),
         h('div', { class: 'gal__tools' },
           h('button', {
             type: 'button', class: `abtn abtn--sm ${isCover ? 'abtn--primary' : 'abtn--ghost'}`,
             'aria-pressed': String(isCover), disabled: isCover,
-            onclick: () => { cover = m.url; render(); status.textContent = `${kindLabel} ${i + 1} elegida como portada.`; },
+            onclick: () => { cover = m.url; render(); status.textContent = `Portada: ${kindLabel.toLowerCase()} ${i + 1}.`; },
           }, icon('star', 15), isCover ? 'Portada' : 'Usar de portada'),
           h('div', { class: 'gal__icons' },
             h('button', { type: 'button', class: 'gal__icon', 'data-left': '', 'aria-label': `Mover ${kindLabel.toLowerCase()} ${i + 1} a la izquierda`, disabled: i === 0, onclick: () => move(i, -1) }, icon('back', 16)),
@@ -588,7 +590,7 @@ function galleryField(field: Field, initial: GalleryValue | null, id: string, er
                 items.splice(i, 1);
                 if (cover === m.url) cover = null;
                 render();
-                status.textContent = `${kindLabel} quitada. Guarda para aplicar el cambio.`;
+                status.textContent = `${kindLabel} ${i + 1}: se quitó. Guarda para aplicar el cambio.`;
               },
             }, icon('trash', 16)),
           ),
@@ -596,10 +598,46 @@ function galleryField(field: Field, initial: GalleryValue | null, id: string, er
       );
     }), ...(pending ? Array.from({ length: pending }, () =>
       h('li', { class: 'gal__item gal__item--loading' }, h('div', { class: 'gal__thumb' }, h('span', { class: 'spinner', 'aria-hidden': 'true' })))) : []));
-    if (!items.length && !pending) grid.replaceChildren(h('li', { class: 'gal__empty' }, icon('image', 28), h('span', null, 'Aún no hay fotos ni videos')));
+    if (!items.length && !pending) grid.replaceChildren(h('li', { class: 'gal__empty' }, icon('image', 28), h('span', null, field.photosOnly ? 'Aún no hay fotos' : 'Aún no hay fotos ni videos')));
     const photos = items.filter((m) => m.type === 'image').length;
-    count.textContent = `${photos} ${photos === 1 ? 'foto' : 'fotos'} · ${items.length - photos} ${items.length - photos === 1 ? 'video' : 'videos'} · máx. ${MAX_GALLERY}`;
+    count.textContent = `${photos} ${photos === 1 ? 'foto' : 'fotos'}${field.photosOnly ? '' : ` · ${items.length - photos} ${items.length - photos === 1 ? 'video' : 'videos'}`} · máx. ${MAX_GALLERY}`;
   }
+
+  // Enlace de YouTube: se agrega a la galería como un elemento más, después de ver que se reproduce.
+  const ytId = `${id}-yt`;
+  const ytInput = h('input', { id: ytId, type: 'url', inputmode: 'url', maxLength: 600, autocomplete: 'off', placeholder: 'https://www.youtube.com/watch?v=… o https://youtu.be/…' });
+  const ytPreview = h('div', { class: 'fb__preview', hidden: true });
+  /** Agrega el enlace escrito; devuelve el problema, o null si se agregó (o no había nada). */
+  const addYouTube = (): string | null => {
+    const v = ytInput.value.trim();
+    if (!v) return null;
+    const link = parseYouTubeUrl(v);
+    if (!link) return 'No se reconoce el enlace. Copia el enlace del video desde YouTube (botón «Compartir»).';
+    const same = items.some((m) => m.type === 'youtube' && parseYouTubeUrl(m.url)?.id === link.id);
+    if (!same && items.length + pending >= MAX_GALLERY) return `Máximo ${MAX_GALLERY} archivos.`;
+    if (!same) items.push({ url: youtubeWatchUrl(link), type: 'youtube' });
+    ytInput.value = '';
+    ytPreview.replaceChildren(
+      h('iframe', { src: youtubeEmbedSrc(link, false), title: 'Vista previa del video de YouTube', allow: 'autoplay; encrypted-media; picture-in-picture; web-share', allowFullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' }),
+      h('p', { class: 'field-help' }, 'Si aquí aparece un error, el video es privado o su dueño desactivó la opción de insertarlo.'));
+    ytPreview.hidden = false;
+    status.textContent = same ? 'Ese video ya estaba en la galería.' : 'Video de YouTube agregado. Guarda para aplicar los cambios.';
+    render();
+    return null;
+  };
+  const onAddYouTube = () => {
+    err.textContent = ytInput.value.trim() ? addYouTube() ?? '' : 'Pega primero el enlace del video de YouTube.';
+    ytInput.focus();
+  };
+  // Enter agrega el video en lugar de guardar el formulario.
+  ytInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); onAddYouTube(); } });
+  const ytBar = field.youtube
+    ? h('div', { class: 'gal__yt' },
+        h('label', { for: ytId }, 'Agregar un video de YouTube'),
+        h('div', { class: 'gal__yt-row' }, ytInput,
+          h('button', { type: 'button', class: 'abtn abtn--ghost abtn--sm', onclick: onAddYouTube }, icon('play', 15), 'Agregar video')),
+        ytPreview)
+    : null;
 
   input.addEventListener('change', async () => {
     const files = [...(input.files ?? [])];
@@ -607,7 +645,7 @@ function galleryField(field: Field, initial: GalleryValue | null, id: string, er
     if (!files.length) return;
     err.textContent = '';
     const room = MAX_GALLERY - items.length - pending;
-    if (room <= 0) { err.textContent = `Máximo ${MAX_GALLERY} archivos por ministerio.`; return; }
+    if (room <= 0) { err.textContent = `Máximo ${MAX_GALLERY} archivos.`; return; }
     const batch = files.slice(0, room);
     if (files.length > room) toast(`Solo se agregarán ${room} archivo(s): el máximo es ${MAX_GALLERY}.`, 'error');
     pending += batch.length;
@@ -618,6 +656,7 @@ function galleryField(field: Field, initial: GalleryValue | null, id: string, er
       const kind: MediaKind = file.type.startsWith('video/') ? 'video' : 'image';
       status.textContent = `Subiendo ${ok + problems.length + 1} de ${batch.length}${kind === 'image' ? ' (optimizando imagen)' : ''}…`;
       try {
+        if (field.photosOnly && kind === 'video') throw new Error('Aquí solo se permiten imágenes.');
         const url = await uploadMedia(file, kind, field.folder ?? 'general');
         uploadedUrls.push(url);
         items.push({ url, type: kind });
@@ -641,6 +680,7 @@ function galleryField(field: Field, initial: GalleryValue | null, id: string, er
     help,
     h('div', { class: 'gal' },
       h('div', { class: 'gal__bar' }, pick, input, count),
+      ytBar,
       status,
       grid,
     ),
@@ -656,13 +696,14 @@ function galleryField(field: Field, initial: GalleryValue | null, id: string, er
       return {
         media: items.map((m) => ({ url: m.url, type: m.type })),
         cover: cov,
-        // Compatibilidad: "image" guarda la portada si es foto; si la portada es video, la primera foto.
-        image: coverItem?.type === 'image' ? coverItem.url : firstImage(),
+        // Compatibilidad: "image" guarda la portada si es foto; si es video, la primera foto o la miniatura de YouTube.
+        image: coverItem?.type === 'image' ? coverItem.url : firstImage() ?? stillOf(coverItem) ?? null,
       };
     },
     focus: () => pick.focus(),
     showError: (m) => { err.textContent = m; },
-    validate: () => (pending ? 'Espera a que terminen de subirse los archivos.' : null),
+    // Un enlace pegado sin pulsar «Agregar» también se guarda.
+    validate: () => (pending ? 'Espera a que terminen de subirse los archivos.' : addYouTube()),
     replaced: () => { const cur = currentUrls(); return original.map((m) => m.url).filter((u) => !cur.has(u)); },
     uploaded: () => { const cur = currentUrls(); return uploadedUrls.filter((u) => !cur.has(u)); },
     discarded: () => [...uploadedUrls],

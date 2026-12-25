@@ -5,8 +5,11 @@ import { useRef, useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HIT, colors, fonts } from '../lib/theme';
+import { useMediaActive } from '../hooks/useMediaActive';
 import type { MediaItem } from '../lib/types';
+import { parseYouTubeUrl } from '../lib/youtube';
 import { Icon } from './Icon';
+import { YouTubePlayer } from './YouTubePlayer';
 
 export type ViewerItem = MediaItem & { caption?: string };
 
@@ -47,8 +50,9 @@ function ViewerBody({ items, initial, title, onClose }: { items: ViewerItem[]; i
           onMomentumScrollEnd={(e) => setCurrent(Math.round(e.nativeEvent.contentOffset.x / width))}
           renderItem={({ item: x, index: i }) => (
             <View style={{ width, height, justifyContent: 'center' }}>
-              {x.type === 'video'
-                ? (i === current ? <ViewerVideo url={x.url} /> : <View style={{ flex: 1 }} />)
+              {x.type !== 'image'
+                ? (i !== current ? <View style={{ flex: 1 }} />
+                  : x.type === 'youtube' ? <ViewerYouTube url={x.url} title={title} /> : <ViewerVideo url={x.url} />)
                 : <Image source={{ uri: x.url }} style={{ width, height: height * 0.8 }} contentFit="contain" cachePolicy="disk" accessibilityLabel={x.caption ?? `${title}: foto ${i + 1}`} />}
             </View>
           )}
@@ -74,6 +78,12 @@ function ViewerBody({ items, initial, title, onClose }: { items: ViewerItem[]; i
         ) : null}
     </View>
   );
+}
+
+function ViewerYouTube({ url, title }: { url: string; title: string }) {
+  const live = useMediaActive();
+  const link = parseYouTubeUrl(url);
+  return link ? <YouTubePlayer link={link} title={title} live={live} path="/app/eventos" /> : null;
 }
 
 function ViewerVideo({ url }: { url: string }) {

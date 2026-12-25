@@ -60,6 +60,19 @@
           "value": "noindex, nofollow"
         }
       ]
+    },
+    {
+      "source": "/descargas/(.*)\\.apk",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.android.package-archive"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
     }
   ]
 }

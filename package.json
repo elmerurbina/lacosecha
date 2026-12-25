@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test:sql": "node supabase/tests/008_daily_psalms_push.test.mjs"
+    "apk": "node scripts/publicar-apk.mjs",
+    "test:sql": "node supabase/tests/008_daily_psalms_push.test.mjs && node supabase/tests/011_event_announcement_media.test.mjs"
   },
   "dependencies": {
     "@astrojs/vercel": "^11.0.22",

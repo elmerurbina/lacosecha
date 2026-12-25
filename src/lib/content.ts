@@ -85,11 +85,12 @@ export const getCellGroups = () =>
   fromSupabase<CellGroup>('cell_groups', 'select=id,title,host,description,meeting,image,lat,lng&published=eq.true&order=position', seed.cellGroups);
 
 export const getEvents = () =>
-  fromSupabase<ChurchEvent>('events', 'select=id,title,description,date,time,location,image&published=eq.true&order=date', seed.events)
+  fromSupabase<ChurchEvent>('events', // select=* para que funcione antes y después de 011 (media y cover).
+    'select=*&published=eq.true&order=date', seed.events)
     .then((rows) => rows.map((r) => ({ ...r, time: r.time?.slice(0, 5) })));
 
 export const getAnnouncements = () =>
-  fromSupabase<Announcement>('announcements', 'select=id,title,body,date,image,featured&published=eq.true&order=date.desc', seed.announcements);
+  fromSupabase<Announcement>('announcements', 'select=*&published=eq.true&order=date.desc', seed.announcements);
 
 export const getGallery = () =>
   fromSupabase<GalleryItem>('gallery', 'select=id,title,description,image,featured&published=eq.true&category=in.(general,destacada)&order=created_at.desc', seed.gallery);

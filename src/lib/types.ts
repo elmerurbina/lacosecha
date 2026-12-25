@@ -66,7 +66,8 @@ export interface Ministry {
 
 export interface MediaItem {
   url: string;
-  type: 'image' | 'video';
+  /** video = archivo MP4 subido; youtube = enlace que se reproduce embebido. */
+  type: 'image' | 'video' | 'youtube';
 }
 
 export interface CellGroup {
@@ -91,6 +92,10 @@ export interface ChurchEvent {
   time?: string;
   location?: string;
   image?: string | null;
+  /** Fotos y videos, en el orden elegido en el panel (ver lib/media.ts). */
+  media?: MediaItem[];
+  /** URL del elemento usado como portada. */
+  cover?: string | null;
 }
 
 export interface Announcement {
@@ -99,6 +104,10 @@ export interface Announcement {
   body: string;
   date: string;
   image?: string | null;
+  /** Fotos y videos, en el orden elegido en el panel (ver lib/media.ts). */
+  media?: MediaItem[];
+  /** URL del elemento usado como portada. */
+  cover?: string | null;
   featured?: boolean;
 }
 

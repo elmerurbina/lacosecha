@@ -6,7 +6,7 @@ import { sb, friendlyError } from '../sb';
 import { h, icon, toast, confirmDialog, loading, emptyState, errorState, slugify } from '../dom';
 import { buildField, validateAll, cleanupMedia, geoValue, type FieldControl, type GalleryValue } from '../fields';
 
-/** Valor inicial de la galería; si el registro es anterior a 005, usa su única imagen. */
+/** Valor inicial de la galería; si el registro es anterior a 005 u 011, usa su única imagen. */
 function galleryValue(row: Row): GalleryValue {
   const media = Array.isArray(row.media) && row.media.length ? row.media
     : row.image ? [{ url: row.image, type: 'image' as const }] : [];

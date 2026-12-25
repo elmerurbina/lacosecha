@@ -10,6 +10,7 @@ import { HIT, colors, fonts, radius } from '../lib/theme';
 import type { ChurchEvent, Schedule } from '../lib/types';
 import { DAY_NAMES, DAY_SHORT, MONTH_NAMES, addDays, formatTime, isoDate, nowInManagua, parseDate } from '../lib/utils';
 import { Icon } from './Icon';
+import { MediaStrip } from './MediaGallery';
 import { Body, Button } from './ui';
 
 type View_ = 'month' | 'week' | 'day';
@@ -170,6 +171,7 @@ function EventItem({ e, withCalendar }: { e: CalendarItem; withCalendar?: boolea
         {e.description ? <Body muted style={{ fontSize: 13.5, lineHeight: 19 }}>{e.description}</Body> : null}
         {e.location ? <Body muted style={{ fontSize: 13.5 }}>📍 {e.location}</Body> : null}
         {e.recurring ? <Text style={styles.tag}>Semanal</Text> : null}
+        {withCalendar && !e.recurring ? <MediaStrip item={e} title={e.title} /> : null}
         {withCalendar && !e.recurring ? (
           <Button
             small

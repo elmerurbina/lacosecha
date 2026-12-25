@@ -1,0 +1,102 @@
+---
+/**
+ * Galería de un evento o anuncio: portada y, si hay más elementos, miniaturas.
+ * - Foto → abre el visor a pantalla completa (lib/lightbox.ts).
+ * - MP4 → <video> con controles.
+ * - YouTube → miniatura; el reproductor embebido (youtube-nocookie.com) se carga al tocar.
+ */
+import Icon from './Icon.astro';
+import SmartImage from './SmartImage.astro';
+import type { MediaItem } from '../lib/types';
+import { coverOf, isVideo, mediaOf, mediaSummary, stillOf } from '../lib/media';
+import { parseYouTubeUrl, youtubeEmbedSrc } from '../lib/youtube';
+
+interface Props { item: { media?: MediaItem[]; image?: string | null; cover?: string | null }; title: string; ratio?: string }
+const { item, title, ratio = '16 / 9' } = Astro.props;
+const media = mediaOf(item);
+const cover = coverOf(item, media);
+const start = cover ? media.indexOf(cover) : 0;
+const yt = cover?.type === 'youtube' ? parseYouTubeUrl(cover.url) : null;
+---
+<div class="mg" data-mg data-media={JSON.stringify(media)} data-title={title}>
+  <div class="mg__cover" data-cover style={`--mg-ratio: ${ratio}`}>
+    {cover?.type === 'video' ? (
+      <video src={`${cover.url}#t=0.5`} controls playsinline preload="metadata" aria-label={`Video: ${title}`}></video>
+    ) : (
+      <>
+        <SmartImage src={stillOf(cover)} alt={title} ratio={ratio} />
+        {yt && (
+          <button type="button" class="mg__hit" data-yt={youtubeEmbedSrc(yt)} aria-label={`Reproducir video: ${title}`}>
+            <span class="mg__play"><Icon name="play" size={26} /></span>
+          </button>
+        )}
+        {cover?.type === 'image' && (
+          <button type="button" class="mg__hit" data-open={start} aria-label={`Ampliar imagen: ${title}`}></button>
+        )}
+      </>
+    )}
+  </div>
+  {media.length > 1 && (
+    <ul class="mg__thumbs" aria-label={`Galería: ${mediaSummary(media)}`}>
+      {media.map((m, i) => (
+        <li>
+          <button type="button" data-open={i} aria-label={`Abrir ${isVideo(m) ? 'video' : 'foto'} ${i + 1} de ${media.length}`}>
+            {m.type === 'video'
+              ? <video src={`${m.url}#t=0.5`} muted playsinline preload="metadata" tabindex="-1"></video>
+              : <img src={stillOf(m)} alt="" loading="lazy" decoding="async" />}
+            {isVideo(m) && <span class="mg__mini"><Icon name="play" size={14} /></span>}
+          </button>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>
+
+<style>
+  .mg__cover { position: relative; overflow: hidden; background: var(--surface-3); }
+  .mg__cover > video, .mg__cover :global(iframe) { display: block; width: 100%; aspect-ratio: var(--mg-ratio); border: 0; background: #000; object-fit: contain; }
+  .mg__hit { position: absolute; inset: 0; z-index: 2; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .mg__hit:focus-visible { outline: 3px solid var(--gold-light); outline-offset: -3px; }
+  .mg__play {
+    width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; padding-left: 4px;
+    background: var(--gold); color: #120d02; box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.7); transition: transform 0.15s ease-out;
+  }
+  .mg__hit:hover .mg__play { transform: scale(1.08); }
+  .mg__thumbs { list-style: none; margin: 0; padding: 8px 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+  .mg__thumbs button {
+    position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 1px solid transparent; border-radius: 8px;
+    overflow: hidden; background: var(--surface-3); cursor: pointer; transition: border-color 0.12s;
+  }
+  .mg__thumbs button:hover { border-color: var(--gold); }
+  .mg__thumbs img, .mg__thumbs video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .mg__mini { position: absolute; inset: 0; margin: auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(10, 10, 10, 0.72); color: var(--gold-light); }
+</style>
+
+<script>
+  import { openLightbox, type LightboxItem } from '../lib/lightbox';
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-mg]').forEach((root) => {
+      if (root.dataset.ready) return;
+      root.dataset.ready = '1';
+      let list: LightboxItem[] = [];
+      try { list = JSON.parse(root.dataset.media || '[]'); } catch { list = []; }
+      root.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+        if (!btn) return;
+        if (btn.dataset.yt) {
+          const f = document.createElement('iframe');
+          f.src = btn.dataset.yt;
+          f.title = btn.getAttribute('aria-label') ?? 'Video';
+          f.allow = 'autoplay; encrypted-media; picture-in-picture; web-share';
+          f.referrerPolicy = 'strict-origin-when-cross-origin';
+          f.allowFullscreen = true;
+          root.querySelector('[data-cover]')!.replaceChildren(f);
+        } else if (btn.dataset.open) {
+          root.querySelectorAll('video').forEach((v) => v.pause());
+          openLightbox(list, Number(btn.dataset.open), root.dataset.title ?? '');
+        }
+      });
+    });
+  });
+</script>

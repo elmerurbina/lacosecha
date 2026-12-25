@@ -29,6 +29,7 @@ export function friendlyError(err: unknown): string {
   if (code === '23505') return 'Ya existe un registro con ese identificador o nombre.';
   if (code === '23514') return 'Algún dato no cumple las reglas de validación (largo o formato).';
   if (code === '23502') return 'Falta completar un campo obligatorio.';
+  if (code === 'PGRST204') return 'Falta actualizar la base de datos: ejecuta en Supabase las migraciones pendientes de la carpeta supabase/ (ver README).';
   if (msg.includes('jwt') || msg.includes('session')) return 'Tu sesión expiró. Inicia sesión de nuevo.';
   if (msg.includes('payload too large') || msg.includes('maximum allowed size')) return 'El archivo supera el tamaño permitido.';
   if (msg.includes('mime') || msg.includes('invalid_mime_type')) return 'Ese tipo de archivo no está permitido.';

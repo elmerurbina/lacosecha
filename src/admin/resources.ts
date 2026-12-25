@@ -4,6 +4,7 @@
  */
 import { h, fmtDate, fmtTime, DAYS } from './dom';
 import { psalmSendButton, psalmStatus } from './psalms';
+import { coverOf, isVideo, mediaOf, stillOf } from '../lib/media';
 
 export type FieldType =
   | 'text' | 'textarea' | 'number' | 'date' | 'time' | 'select' | 'checkbox' | 'list' | 'image' | 'video' | 'url' | 'geo' | 'gallery' | 'facebook' | 'audio' | 'youtube';
@@ -25,6 +26,9 @@ export interface Field {
   /** Solo para type "geo": columnas donde se guardan latitud y longitud. */
   latKey?: string;
   lngKey?: string;
+  /** Solo para type "gallery": acepta solo fotos, o también enlaces de YouTube. */
+  photosOnly?: boolean;
+  youtube?: boolean;
 }
 
 export interface Column {
@@ -66,15 +70,15 @@ const thumb = (url?: string | null) =>
 
 /** Miniatura de la portada (foto o video) de un registro con galería. */
 const coverThumb = (r: Row) => {
-  const item = (Array.isArray(r.media) ? r.media : []).find((m: { url: string }) => m.url === r.cover);
+  const item = coverOf(r);
   return item?.type === 'video'
     ? h('video', { class: 'thumb', src: `${item.url}#t=0.5`, muted: true, preload: 'metadata', playsInline: true })
-    : thumb(r.cover ?? r.image);
+    : thumb(stillOf(item));
 };
 const mediaCount = (r: Row) => {
-  const list: { type: string }[] = Array.isArray(r.media) ? r.media : r.image ? [{ type: 'image' }] : [];
+  const list = mediaOf(r);
   if (!list.length) return 'Sin fotos';
-  const v = list.filter((m) => m.type === 'video').length, p = list.length - v;
+  const v = list.filter(isVideo).length, p = list.length - v;
   return [p ? `${p} ${p === 1 ? 'foto' : 'fotos'}` : '', v ? `${v} ${v === 1 ? 'video' : 'videos'}` : ''].filter(Boolean).join(' · ');
 };
 
@@ -202,10 +206,11 @@ export const RESOURCES: Resource[] = [
     defaults: { published: true },
     hasPublish: true,
     columns: [
-      { key: 'image', label: '', render: (r) => thumb(r.image) },
+      { key: 'image', label: '', render: (r) => coverThumb(r) },
       { key: 'title', label: 'Evento' },
       { key: 'date', label: 'Fecha', render: (r) => `${fmtDate(r.date)}${r.time ? ' · ' + fmtTime(r.time) : ''}` },
       { key: 'location', label: 'Lugar', render: (r) => r.location || '—' },
+      { key: 'media', label: 'Galería', render: (r) => mediaCount(r) },
     ],
     fields: [
       { key: 'title', label: 'Título', type: 'text', required: true, max: 120, full: true },
@@ -213,7 +218,8 @@ export const RESOURCES: Resource[] = [
       { key: 'time', label: 'Hora', type: 'time' },
       { key: 'location', label: 'Lugar', type: 'text', max: 160, full: true, placeholder: 'Templo La Cosecha' },
       { key: 'description', label: 'Descripción', type: 'textarea', max: 2000, full: true },
-      { key: 'image', label: 'Imagen', type: 'image', folder: 'eventos', full: true },
+      { key: 'media', label: 'Fotos y videos', type: 'gallery', folder: 'eventos', full: true, youtube: true,
+        help: 'Agrega varias fotos (JPG, PNG, WebP), videos MP4 de hasta 50 MB o enlaces de YouTube. Para videos largos usa YouTube. Marca con «Usar de portada» lo que se verá en la tarjeta.' },
       published,
     ],
   },
@@ -226,15 +232,18 @@ export const RESOURCES: Resource[] = [
     defaults: { featured: false, published: false },
     hasPublish: true,
     columns: [
+      { key: 'image', label: '', render: (r) => coverThumb(r) },
       { key: 'title', label: 'Anuncio', render: (r) => h('span', null, r.title, r.featured ? h('span', { class: 'tag tag--gold' }, 'Destacado') : null) },
       { key: 'date', label: 'Fecha', render: (r) => fmtDate(r.date) },
+      { key: 'media', label: 'Galería', render: (r) => mediaCount(r) },
     ],
     fields: [
       { key: 'title', label: 'Título', type: 'text', required: true, max: 120, full: true },
       { key: 'body', label: 'Contenido', type: 'textarea', required: true, max: 2000, full: true },
       { key: 'date', label: 'Fecha de publicación', type: 'date', required: true },
       { key: 'featured', label: 'Destacar', type: 'checkbox' },
-      { key: 'image', label: 'Imagen (opcional)', type: 'image', folder: 'anuncios', full: true },
+      { key: 'media', label: 'Imágenes (opcional)', type: 'gallery', folder: 'anuncios', full: true, photosOnly: true,
+        help: 'Puedes elegir varias imágenes a la vez (JPG, PNG, WebP o AVIF). Marca con «Usar de portada» la que se verá primero.' },
       published,
     ],
   },

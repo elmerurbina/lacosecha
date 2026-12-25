@@ -13,6 +13,8 @@ export type CalendarItem = {
   time?: string;
   location?: string;
   image?: string | null;
+  media?: ChurchEvent['media'];
+  cover?: string | null;
   recurring?: boolean;
 };
 

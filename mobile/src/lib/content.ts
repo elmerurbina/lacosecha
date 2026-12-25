@@ -9,7 +9,7 @@ import { SITE_URL, SUPABASE_ANON_KEY, SUPABASE_URL, isConfigured, resolveUrl } f
 import { parseFacebookUrl } from './facebook';
 import * as seed from './seed';
 import type {
-  AboutSection, Announcement, CellGroup, ChurchEvent, GalleryItem, Ministry, Psalm, Schedule, Sermon, SiteInfo,
+  AboutSection, Announcement, CellGroup, ChurchEvent, GalleryItem, MediaItem, Ministry, Psalm, Schedule, Sermon, SiteInfo,
 } from './types';
 
 const TIMEOUT = 12_000;
@@ -94,6 +94,12 @@ export const toSermon = (r: SermonRow): Sermon => ({
   youtubeUrl: r.youtubeUrl ?? r.youtube_url ?? null,
 });
 
+/** Resuelve las direcciones de la galería. select=* funciona antes y después de las migraciones 005 y 011. */
+const withMedia = <T extends { image?: string | null; cover?: string | null; media?: MediaItem[] }>(r: T): T => ({
+  ...imageFields(r, ['image', 'cover']),
+  media: (r.media ?? []).map((x) => ({ ...x, url: resolveUrl(x.url) ?? x.url })),
+});
+
 export const loaders = {
   async site(): Promise<SiteInfo> {
     const info = mergeSiteInfo(await getSettings());
@@ -117,10 +123,9 @@ export const loaders = {
   async ministries(): Promise<Ministry[]> {
     const rows = await request<Ministry>('ministries', 'select=*&published=eq.true&order=position');
     return rows.map((m) => ({
-      ...imageFields(m, ['image', 'cover']),
+      ...withMedia(m),
       leaders: m.leaders ?? [],
       activities: m.activities ?? [],
-      media: (m.media ?? []).map((x) => ({ ...x, url: resolveUrl(x.url) ?? x.url })),
     }));
   },
   async cells(): Promise<CellGroup[]> {
@@ -128,12 +133,12 @@ export const loaders = {
     return rows.map((r) => imageFields(r, ['image']));
   },
   async events(): Promise<ChurchEvent[]> {
-    const rows = await request<ChurchEvent>('events', 'select=id,title,description,date,time,location,image&published=eq.true&order=date');
-    return rows.map((r) => ({ ...imageFields(r, ['image']), time: r.time?.slice(0, 5) }));
+    const rows = await request<ChurchEvent>('events', 'select=*&published=eq.true&order=date');
+    return rows.map((r) => ({ ...withMedia(r), time: r.time?.slice(0, 5) }));
   },
   async announcements(): Promise<Announcement[]> {
-    const rows = await request<Announcement>('announcements', 'select=id,title,body,date,image,featured&published=eq.true&order=date.desc');
-    return rows.map((r) => imageFields(r, ['image']));
+    const rows = await request<Announcement>('announcements', 'select=*&published=eq.true&order=date.desc');
+    return rows.map(withMedia);
   },
   async gallery(): Promise<GalleryItem[]> {
     const rows = await request<GalleryItem>('gallery', 'select=id,title,description,image,featured&published=eq.true&category=in.(general,destacada)&order=created_at.desc');

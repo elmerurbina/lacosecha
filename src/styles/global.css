@@ -209,6 +209,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .lbx__media { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 30px 80px -20px #000; animation: lbx-media 0.3s var(--ease); }
 @keyframes lbx-media { from { opacity: 0; transform: scale(0.97); } }
 video.lbx__media { width: min(100%, 1200px); background: #000; }
+iframe.lbx__media { width: min(100%, 1200px, 130svh); height: auto; aspect-ratio: 16 / 9; border: 0; background: #000; }
 @media (max-width: 640px) {
   .lbx__stage { padding: 0 8px 16px; }
   .lbx__nav { top: auto; bottom: 22px; translate: none; }
